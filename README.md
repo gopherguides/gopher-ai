@@ -13,7 +13,7 @@ Gopher AI provides skills and commands for these AI coding assistants:
 | **Google Gemini CLI** | Extensions | Manual install |
 | **OpenCode** (v2) | Skills, commands, and subagents; no hooks | `install-all.sh` or `install-opencode.sh` |
 
-Shipped surface: 36 Claude Code commands across 7 plugins; 38 Codex skills across 6 plugins; 0 optional Codex MCP tools.
+Shipped surface: 37 Claude Code commands across 7 plugins; 39 Codex skills across 6 plugins; 0 optional Codex MCP tools.
 
 See the [platform capability matrix](docs/platform-capabilities.md) for exact
 qualified names and workflows that are not yet available on Codex.

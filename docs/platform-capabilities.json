@@ -992,6 +992,36 @@
       }
     },
     {
+      "id": "llm-tools.agy",
+      "plugin": "llm-tools",
+      "summary": "Delegate a task or isolated read-only code review to the Antigravity CLI (agy).",
+      "sources": [
+        {
+          "kind": "command",
+          "path": "plugins/llm-tools/commands/agy.md"
+        },
+        {
+          "kind": "skill",
+          "path": "plugins/llm-tools/skills/agy/SKILL.md"
+        }
+      ],
+      "platforms": {
+        "claude_code": {
+          "disposition": "command",
+          "names": [
+            "llm-tools:agy"
+          ],
+          "skill_names": [
+            "llm-tools:agy"
+          ]
+        },
+        "codex": {
+          "disposition": "skill",
+          "name": "llm-tools:agy"
+        }
+      }
+    },
+    {
       "id": "llm-tools.gemini",
       "plugin": "llm-tools",
       "summary": "Delegate a task to the Gemini CLI.",

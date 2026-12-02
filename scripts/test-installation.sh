@@ -315,7 +315,7 @@ if ! (
 else
   EXPECTED_ARCHIVE_TEMPLATE="$ARCHIVE_TEMP_DIR/gopher-ai-archive-members.XXXXXX"
   if ! awk -v expected="$EXPECTED_ARCHIVE_TEMPLATE" \
-    '$0 != expected { exit 1 } END { exit NR == 3 ? 0 : 1 }' \
+    '$0 != expected { exit 1 } END { exit NR == 4 ? 0 : 1 }' \
     "$ARCHIVE_MKTEMP_LOG"; then
     echo "FAIL (unexpected mktemp arguments)"
     sed -n '1,20p' "$ARCHIVE_MKTEMP_LOG"

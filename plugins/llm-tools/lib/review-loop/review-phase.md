@@ -1,9 +1,10 @@
 # Review Loop — Review Phase Execution (Step 5b)
 
-Loaded by `commands/review-loop.md` Step 5b. Owns the five LLM execution paths
-(codex exhaustive `exec --output-schema`, codex quick `review`, gemini, ollama,
-fable Claude-subagent), the prompt-template assembly, the timeout detection,
-the large-diff warning, and all `AskUserQuestion`-based error handling.
+Loaded by `commands/review-loop.md` Step 5b. Owns the six LLM execution paths
+(codex exhaustive `exec --output-schema`, codex quick `review`, agy isolated
+worktree `--json-schema`, gemini, ollama, fable Claude-subagent), the
+prompt-template assembly, the timeout detection, the large-diff warning, and all
+`AskUserQuestion`-based error handling.
 
 ## Codex — Exhaustive Mode (default, `QUICK_MODE=false`)
 
@@ -233,6 +234,75 @@ follow it; write the JSON result to <result-file>" Enter`, and poll for the
 result file. If no Claude tmux window is available, ask the user via
 `AskUserQuestion` (open one / switch to codex / skip) — never silently switch
 backends.
+
+## Antigravity (`agy`) — Isolated Read-Only Structured Review (`LLM_CHOICE=agy`)
+
+Uses `agy --disable-slash-commands --sandbox --output-format json --json-schema`
+inside a detached temporary `git worktree` so the reviewer cannot mutate the
+caller's working tree.
+
+### Step 1 — Assemble prompt
+
+Reuse `${CLAUDE_PLUGIN_ROOT}/prompts/codex-review.md` and fill `{DIFF}`,
+`{SCOPE_HINT}`, `{REPO_GUIDELINES}`, `{PR_CONTEXT}` identically to Codex
+exhaustive Steps 1–2. Prepend a read-only directive:
+
+```text
+READ-ONLY REVIEW MODE: Do NOT edit, create, or delete any files, and do NOT run mutating commands. Return only the structured review findings for the diff below.
+```
+
+### Step 2 — Size diff and compute timeout
+
+```bash
+DIFF_LINES=$(printf '%s\n' "$DIFF" | wc -l)
+DIFF_FILES=$(printf '%s\n' "$DIFF" | grep -c '^diff --git' || echo 0)
+echo "Diff size: $DIFF_LINES lines across $DIFF_FILES files"
+
+AGY_TIMEOUT=$(( 300 + (DIFF_LINES / 25) ))
+if [ "$AGY_TIMEOUT" -gt 900 ]; then AGY_TIMEOUT=900; fi
+```
+
+### Step 3 — Execute in an isolated detached worktree
+
+```bash
+PROMPT_FILE=$(mktemp "${TMPDIR:-/tmp}/agy-review-prompt-XXXXXX")
+printf '%s\n' "$ASSEMBLED_PROMPT" > "$PROMPT_FILE"
+
+AGY_ARGS=(--disable-slash-commands --sandbox --output-format json --json-schema "${CLAUDE_PLUGIN_ROOT}/schemas/codex-review.json" --print-timeout "${AGY_TIMEOUT}s")
+if [ -n "${MODEL:-}" ]; then
+  AGY_ARGS+=(--model "$MODEL")
+fi
+if [ -n "${EFFORT:-}" ]; then
+  AGY_ARGS+=(--effort "$EFFORT")
+fi
+
+TMP_WT=$(mktemp -d "${TMPDIR:-/tmp}/agy-review-wt-XXXXXX")
+git worktree add --detach "$TMP_WT" HEAD >/dev/null
+trap 'git worktree remove --force "$TMP_WT" >/dev/null 2>&1 || true; rm -f "$PROMPT_FILE" "/tmp/agy-review-stderr-$$"' EXIT
+
+set +e
+AGY_RAW=$(cd "$TMP_WT" && agy "${AGY_ARGS[@]}" --print "$(cat "$PROMPT_FILE")" 2>"/tmp/agy-review-stderr-$$")
+AGY_EXIT_CODE=$?
+AGY_STDERR=$(cat "/tmp/agy-review-stderr-$$" 2>/dev/null)
+set -e
+
+git worktree remove --force "$TMP_WT" >/dev/null 2>&1 || true
+rm -f "$PROMPT_FILE" "/tmp/agy-review-stderr-$$"
+trap - EXIT
+
+# Extract schema-validated JSON from agy's JSON envelope (.structured_output)
+REVIEW_JSON=$(printf '%s\n' "$AGY_RAW" | jq -c '.structured_output // empty' 2>/dev/null || true)
+```
+
+### Error Handling — never silently fail
+
+- If `AGY_EXIT_CODE != 0`, display exit code, stderr, and any output, then ask
+  via `AskUserQuestion`: **Retry** / **Retry with longer timeout** / **Debug /
+  Fix** (check `agy models` and `agy usage`) / **Skip review**.
+- If `AGY_EXIT_CODE == 0` but `REVIEW_JSON` is empty or fails `jq empty`, do NOT
+  treat it as clean (`NO_ISSUES_FOUND`). Display the raw output (first 500
+  chars), then ask via `AskUserQuestion`: **Retry** / **Debug / Fix** / **Skip
+  review**.
 
 ## Gemini
 

@@ -9,7 +9,7 @@ ADAPTER="$PLUGIN_DIR/lib/codex-command-adapter.md"
 CAPABILITIES="$ROOT_DIR/docs/platform-capabilities.json"
 SECOND_OPINION="$PLUGIN_DIR/skills/second-opinion/SKILL.md"
 OLLAMA_SKILL="$PLUGIN_DIR/skills/ollama/SKILL.md"
-PROVIDER_SKILLS=(gemini ollama)
+PROVIDER_SKILLS=(agy gemini ollama)
 
 fail() {
   printf 'FAIL: %s\n' "$1" >&2
@@ -82,6 +82,7 @@ for contract in \
   'SKILL_ARGS' \
   'explicit confirmation' \
   'Google Gemini' \
+  "\$llm-tools:agy" \
   "\$llm-tools:gemini" \
   "\$llm-tools:ollama" \
   'Never recommend a Claude Code slash command' \
@@ -110,7 +111,7 @@ GEMINI_SECTION=$(section_text "$SECOND_OPINION" '## Gemini CLI' '## Codex')
 CODEX_SECTION=$(section_text "$SECOND_OPINION" '## Codex' '## Claude Code')
 CLAUDE_SECTION=$(section_text "$SECOND_OPINION" '## Claude Code' '## When NOT to Suggest')
 
-for command in ollama llm-compare; do
+for command in agy ollama llm-compare; do
   printf '%s\n' "$GEMINI_SECTION" | matches "(^|[[:space:]\`])/$command([[:space:]\`]|$)" ||
     fail "Gemini second-opinion guidance omits /$command"
 done
@@ -120,6 +121,7 @@ if printf '%s\n' "$GEMINI_SECTION" | matches '[$]llm-tools:|(^|[[:space:]`])/cod
   fail "Gemini second-opinion guidance suggests another surface's command"
 fi
 
+printf '%s\n' "$CODEX_SECTION" | matches '[$]llm-tools:agy' || fail "Codex second-opinion guidance omits Agy"
 printf '%s\n' "$CODEX_SECTION" | matches '[$]llm-tools:gemini' || fail "Codex second-opinion guidance omits Gemini"
 printf '%s\n' "$CODEX_SECTION" | matches '[$]llm-tools:ollama' || fail "Codex second-opinion guidance omits Ollama"
 printf '%s\n' "$CODEX_SECTION" | matches 'configured Ollama endpoint' || fail "Codex second-opinion guidance omits endpoint-aware privacy"
@@ -176,7 +178,7 @@ FAKE_BIN="$TEST_ROOT/bin"
 ROUTE_LOG="$TEST_ROOT/route.log"
 mkdir -p "$FAKE_BIN"
 
-for provider in gemini ollama; do
+for provider in agy gemini ollama; do
   provider_path="$FAKE_BIN/$provider"
   {
     printf '%s\n' "printf 'provider=%s\\n' '$provider' >> \"\$LLM_TOOLS_ROUTE_LOG\""
@@ -185,6 +187,25 @@ for provider in gemini ollama; do
   chmod +x "$provider_path"
 done
 
+: > "$ROUTE_LOG"
+PATH="$FAKE_BIN:/usr/bin:/bin" LLM_TOOLS_ROUTE_LOG="$ROUTE_LOG" bash -c '
+  set -euo pipefail
+  source "$1"
+  llm_tools_run_provider agy "gemini-4-neon-high" "review the auth boundary"
+' bash "$RUNNER_FILE"
+
+cat > "$TEST_ROOT/expected-agy" <<'EOF'
+provider=agy
+arg=--disable-slash-commands
+arg=--sandbox
+arg=--model
+arg=gemini-4-neon-high
+arg=--print
+arg=review the auth boundary
+EOF
+cmp -s "$TEST_ROOT/expected-agy" "$ROUTE_LOG" || fail "Agy routing changed or reached a real provider"
+
+: > "$ROUTE_LOG"
 PATH="$FAKE_BIN:/usr/bin:/bin" LLM_TOOLS_ROUTE_LOG="$ROUTE_LOG" bash -c '
   set -euo pipefail
   source "$1"

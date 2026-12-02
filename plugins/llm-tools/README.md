@@ -18,11 +18,12 @@ codex plugin add llm-tools@gopher-ai
 
 ## Provider Workflows
 
-Claude Code uses slash commands. Codex exposes the two cross-model provider
+Claude Code uses slash commands. Codex exposes the cross-model provider
 paths as explicit qualified skills.
 
 | Workflow | Claude Code | Codex |
 |----------|-------------|-------|
+| Antigravity delegation | `/llm-tools:agy <prompt>` | `$llm-tools:agy <prompt>` |
 | Gemini delegation | `/llm-tools:gemini <prompt>` | `$llm-tools:gemini <prompt>` |
 | Ollama delegation | `/llm-tools:ollama <prompt>` | `$llm-tools:ollama <prompt>` |
 | Gemini image generation | `/llm-tools:gemini-image <prompt>` | `$llm-tools:gemini-image <prompt>` |
@@ -31,7 +32,7 @@ paths as explicit qualified skills.
 | Format conversion | `/llm-tools:convert <from> <to>` | Intentionally unsupported as a dedicated skill |
 | Persistent review loop | `/llm-tools:review-loop [options]` | Intentionally unsupported |
 
-`$llm-tools:gemini` and `$llm-tools:ollama` are explicit-only. They are never
+`$llm-tools:agy`, `$llm-tools:gemini`, and `$llm-tools:ollama` are explicit-only. They are never
 selected implicitly because provider choice and data boundaries belong to the
 user.
 
@@ -48,6 +49,9 @@ only qualified Codex skills, while Claude Code sees slash commands.
 Install the CLI tools you want to use:
 
 ```bash
+# Antigravity CLI (verify installation and available models)
+agy models
+
 # OpenAI Codex
 npm install -g @openai/codex
 
@@ -82,9 +86,11 @@ llm-tools omits `-m` for Codex calls by default, so Codex CLI chooses its provid
 - Ollama privacy depends on `OLLAMA_HOST`. Only verified loopback endpoints are
   treated as local; any other destination is disclosed and requires explicit
   confirmation before sending prompt data.
-- Gemini sends prompts to Google. An explicit Codex invocation authorizes only
-  its attached prompt; adding code, diffs, file contents, logs, or session
-  context requires a separate disclosure and explicit confirmation.
+- Antigravity (`agy`) and Gemini send prompts to cloud models. An explicit Codex
+  invocation authorizes only its attached prompt; adding code, diffs, file
+  contents, logs, or session context requires a separate disclosure and explicit
+  confirmation. Read-only `agy` reviews run in an isolated temp directory or
+  detached worktree with `--disable-slash-commands --sandbox`.
 - Claude Code's Codex and Gemini commands send data to their respective cloud
   services.
 

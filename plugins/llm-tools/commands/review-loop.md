@@ -1,7 +1,7 @@
 ---
-argument-hint: "[--llm codex|gemini|ollama|fable] [--max-passes <n>] [--quick] [--tier flex|standard|priority] [scope hint]"
+argument-hint: "[--llm|--reviewer codex|agy|gemini|ollama|fable] [--model <id>] [--effort low|medium|high|xhigh|max] [--max-passes <n>] [--quick] [--tier flex|standard|priority] [scope hint]"
 description: "Iterative LLM review loop: review, fix, verify, repeat until clean"
-allowed-tools: ["Bash(*setup-loop.sh*)", "Bash(*cleanup-loop.sh*)", "Bash(source:*)", "Bash(codex:*)", "Bash(gemini:*)", "Bash(ollama:*)", "Bash(npx:*)", "Bash(command:*)", "Bash(jq:*)", "Bash(git:*)", "Bash(gh:*)", "Bash(go:*)", "Bash(npm:*)", "Bash(timeout:*)", "Bash(gtimeout:*)", "Bash(sleep:*)", "Read", "Glob", "Grep", "Edit", "Write", "AskUserQuestion", "Agent"]
+allowed-tools: ["Bash(*setup-loop.sh*)", "Bash(*cleanup-loop.sh*)", "Bash(source:*)", "Bash(codex:*)", "Bash(agy:*)", "Bash(gemini:*)", "Bash(ollama:*)", "Bash(npx:*)", "Bash(command:*)", "Bash(jq:*)", "Bash(git:*)", "Bash(gh:*)", "Bash(go:*)", "Bash(npm:*)", "Bash(mktemp:*)", "Bash(rm:*)", "Bash(timeout:*)", "Bash(gtimeout:*)", "Bash(sleep:*)", "Read", "Glob", "Grep", "Edit", "Write", "AskUserQuestion", "Agent"]
 ---
 
 # Iterative LLM Review Loop
@@ -12,13 +12,15 @@ allowed-tools: ["Bash(*setup-loop.sh*)", "Bash(*cleanup-loop.sh*)", "Bash(source
 
 Parse `$ARGUMENTS` to extract:
 
-- `--llm <value>`: `codex` (default), `gemini`, `ollama`, `fable` (Claude subagent — no external CLI)
+- `--llm <value>` (or alias `--reviewer <value>`): `codex` (default), `agy` (Antigravity CLI, e.g. Neon), `gemini`, `ollama`, `fable` (Claude subagent — no external CLI)
+- `--model <id>`: optional explicit model ID (e.g., `gemini-4-neon-high` for `agy`)
+- `--effort <value>`: optional reasoning effort (`low|medium|high|xhigh|max`; `agy` only)
 - `--max-passes <n>`: max review passes (default: 5)
 - `--quick`: use `codex review` instead of `codex exec` (faster, limited to 2-3 findings per pass; codex only)
 - `--tier <value>`: gemini service tier (`flex`/`standard`/`priority`; gemini only; default: unset)
 - Remaining text: scope hint
 
-Store as `LLM_CHOICE`, `MAX_PASSES`, `QUICK_MODE` (default `false`), `GEMINI_TIER`, `SCOPE_HINT`.
+Store as `LLM_CHOICE`, `MODEL`, `EFFORT`, `MAX_PASSES`, `QUICK_MODE` (default `false`), `GEMINI_TIER`, `SCOPE_HINT`.
 
 **Cross-model default:** the value of this review is a second model's perspective. When the diff was written by Claude (the usual case), keep the `codex` default. When the diff was written by Codex (wtcodex flows), prefer `--llm fable` so a different model family reviews the work.
 
@@ -33,6 +35,7 @@ LLM_AVAILABLE=true
 case "$LLM_CHOICE" in
   codex)  command -v codex >/dev/null 2>&1 && CODEX_CMD="codex" \
             || LLM_AVAILABLE=false ;;
+  agy)    command -v agy >/dev/null 2>&1 || LLM_AVAILABLE=false ;;
   gemini) command -v gemini >/dev/null 2>&1 || LLM_AVAILABLE=false ;;
   ollama) command -v ollama >/dev/null 2>&1 || LLM_AVAILABLE=false ;;
   fable)  LLM_AVAILABLE=true ;;  # no CLI — runs as a Claude subagent (see review-phase.md)
@@ -76,6 +79,7 @@ Use a **single `AskUserQuestion` call** with two questions.
 **Q2 — "Which model?":** show options based on `LLM_CHOICE`:
 
 - **codex:** Provider default (Recommended; latest recommended Codex model), Custom model ID
+- **agy:** Antigravity Neon (`gemini-4-neon-high`, Recommended), Provider default (omit `--model`), Custom model ID (run `agy models` to list available models). Skip Q2 if `--model` was already provided.
 - **gemini:** Auto (Recommended; CLI routes to the best current model), Custom model ID
 - **ollama:** before building model choices, run `ollama ps 2>/dev/null`. If
   the local server is not running, ask whether to start Ollama, choose another
@@ -110,13 +114,13 @@ set_loop_phase ".local/state/review-loop.loop.local.json" "reviewing"
 - Uncommitted: `git diff HEAD` (don't add `--cached`, it duplicates staged hunks); include untracked file content via `git ls-files --others --exclude-standard`
 - Specific files: `git diff ${BASE_BRANCH}...HEAD -- <file_paths>`
 
-**Run LLM review** — five paths (codex exhaustive `exec --output-schema`, codex quick `review`, gemini, ollama, fable Claude-subagent). Each includes diff-size warning, adaptive timeout for codex, and `AskUserQuestion`-based error handling — never silently fail.
+**Run LLM review** — six paths (codex exhaustive `exec --output-schema`, codex quick `review`, agy isolated worktree `--output-format json --json-schema`, gemini, ollama, fable Claude-subagent). Each includes diff-size warning, timeout handling, and `AskUserQuestion`-based error handling — never silently fail.
 
 → Read `${CLAUDE_PLUGIN_ROOT}/lib/review-loop/review-phase.md` for prompt-template assembly, `gtimeout`/`timeout` detection, 3000-line large-diff warning, exit-code 124 timeout handling, "Drop --output-schema" / "Use codex review --base" fallback options, gemini/ollama heredocs, and the `GEMINI_TIER` warning text.
 
 ## 6. Parse Findings
 
-- **Structured JSON** (codex exec, `QUICK_MODE=false`, `CODEX_EXEC_FALLBACK!=true`): validate JSON, filter `confidence_score < 0.3` FIRST, check for clean AFTER filtering, sort by priority then confidence, display table, de-duplicate across passes via state file
+- **Structured JSON** (codex exec with `QUICK_MODE=false` and `CODEX_EXEC_FALLBACK!=true`, `agy` with `--json-schema`, or `fable`): validate JSON, filter `confidence_score < 0.3` FIRST, check for clean AFTER filtering, sort by priority then confidence, display table, de-duplicate across passes via state file
 - **Free-text** (codex quick / gemini / ollama): exact-match `NO_ISSUES_FOUND` clean signal, parse findings from output
 
 **Always filter bot noise** — silently discard findings containing usage-limit / quota messages.

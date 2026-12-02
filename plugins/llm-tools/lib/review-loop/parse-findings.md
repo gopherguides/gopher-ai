@@ -1,12 +1,12 @@
 # Review Loop — Parse Findings (Step 6)
 
 Loaded by `commands/review-loop.md` Step 6. Two paths: structured JSON (codex
-exec mode) and free-text (codex quick / gemini / ollama).
+exec mode, `agy`, `fable`) and free-text (codex quick / gemini / ollama).
 
-## Structured JSON Path (codex exec mode)
+## Structured JSON Path (codex exec / agy / fable)
 
-Active when `LLM_CHOICE == codex` AND `QUICK_MODE != true` AND
-`CODEX_EXEC_FALLBACK != true`.
+Active when (`LLM_CHOICE == codex` AND `QUICK_MODE != true` AND
+`CODEX_EXEC_FALLBACK != true`), OR `LLM_CHOICE == agy`, OR `LLM_CHOICE == fable`.
 
 ### 1. Validate JSON
 

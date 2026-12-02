@@ -1,6 +1,6 @@
 ---
 name: second-opinion
-description: "Get a second LLM opinion via codex/gemini/ollama on architectural decisions, design trade-offs, library or framework choices, and security-sensitive code. Use when uncertain on a 'should I' call, want a sanity check before a high-stakes commit, or facing a contested code review. SKIP for routine questions where one model's answer is clearly sufficient."
+description: "Get a second LLM opinion via codex/agy/gemini/ollama on architectural decisions, design trade-offs, library or framework choices, and security-sensitive code. Use when uncertain on a 'should I' call, want a sanity check before a high-stakes commit, or facing a contested code review. SKIP for routine questions where one model's answer is clearly sufficient."
 ---
 
 # Second Opinion Skill
@@ -51,6 +51,8 @@ invocation.
 
 Offer only commands packaged by the active `gopher-ai-llm-tools` extension:
 
+- `/agy <specific question>` asks Antigravity CLI (for example Antigravity Neon)
+  in isolated read-only mode.
 - `/ollama <specific question>` asks an installed Ollama model. Treat it as
   local only after verifying that `OLLAMA_HOST` resolves to a loopback host.
 - `/llm-compare <specific question>` compares the available providers.
@@ -64,6 +66,10 @@ assistant surface on Gemini CLI.
 
 Offer only installed Codex skills:
 
+- `$llm-tools:agy <specific question>` asks Antigravity CLI (such as Antigravity
+  Neon) in isolated read-only mode. Explain that the prompt goes to a cloud
+  provider and that adding code or repository context requires explicit
+  confirmation.
 - `$llm-tools:gemini <specific question>` asks Google Gemini. Explain that the
   prompt goes to a cloud provider and that adding code or repository context
   requires explicit confirmation.
@@ -83,8 +89,11 @@ Offer the command that fits the request:
   plugin when installed.
 - `/llm-tools:codex review <scope>` uses the Codex CLI fallback when the
   official plugin is missing or declined.
+- `/llm-tools:agy <specific question>` asks Antigravity CLI (for example
+  Antigravity Neon) in isolated read-only mode.
 - `/gemini <specific question>` asks Google Gemini.
 - `/ollama <specific question>` asks a local model.
+- `/llm-tools:review-loop --llm agy` runs an iterative Antigravity review loop.
 - `/llm-tools:review-loop --llm fable` requests a fresh-context Claude review.
 - `/llm-compare <specific question>` compares multiple providers.
 

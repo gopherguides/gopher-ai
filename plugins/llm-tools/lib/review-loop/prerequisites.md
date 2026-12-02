@@ -11,6 +11,8 @@ echo "LLM selected: $LLM_CHOICE"
 if [ "$LLM_CHOICE" = "codex" ]; then
   echo "codex in PATH: $(command -v codex 2>/dev/null || echo 'NOT FOUND')"
   echo "Codex authentication: run 'codex login' for ChatGPT sign-in or API-key authentication"
+elif [ "$LLM_CHOICE" = "agy" ]; then
+  echo "agy in PATH: $(command -v agy 2>/dev/null || echo 'NOT FOUND')"
 elif [ "$LLM_CHOICE" = "gemini" ]; then
   echo "gemini in PATH: $(command -v gemini 2>/dev/null || echo 'NOT FOUND')"
 elif [ "$LLM_CHOICE" = "ollama" ]; then
@@ -35,6 +37,7 @@ echo "========================="
 **Debug / Install instructions** → display:
 
 - **codex:** `npm install -g @openai/codex`, then run `codex login` for ChatGPT sign-in or API-key authentication
+- **agy:** install Antigravity CLI (`agy`) so it is on `PATH`, then verify with `agy models`
 - **gemini:** `npm install -g @google/gemini-cli`
 - **ollama:** `brew install ollama && ollama serve`
 

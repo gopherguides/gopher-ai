@@ -13,6 +13,8 @@
     "llm",
     "openai",
     "codex",
+    "agy",
+    "antigravity",
     "gemini",
     "ollama",
     "multi-model",
