@@ -21,6 +21,8 @@ Stop and explain if any of these fail:
 
 Work on a branch or worktree, not the default branch. In a workspace, run from the package that owns the Tailwind config, and confirm afterwards that only that package and the owning lockfile changed.
 
+For `--check`, the tool has no preview mode. Create a detached temporary worktree from `HEAD`, install dependencies there, and do every step below inside it, including both builds. Report the diff, then remove that worktree. The user's checkout must be unchanged.
+
 Build the CSS with the project's existing script and keep a copy outside the repository for comparison.
 
 ## Run
@@ -30,8 +32,6 @@ npx @tailwindcss/upgrade
 ```
 
 Pass `--config <path>` when the config is not in a standard location.
-
-For `--check`, the tool has no preview mode. Create a detached temporary worktree from `HEAD`, install dependencies there, run the tool there, report the diff, then remove that worktree. The user's checkout must be unchanged.
 
 ## Fix What the Tool Leaves
 
