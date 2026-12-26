@@ -28,13 +28,7 @@ reading a resource.
 
 ## Provider Boundary
 
-Google Gemini is a cloud provider. Before invoking it, state that Google Gemini
-will receive the prompt and identify every additional context source selected,
-such as file contents, a diff, logs, or a session summary. Obtain explicit confirmation
-after that disclosure whenever the payload includes code or other repository
-data. An explicit skill invocation authorizes sending its attached prompt text
-only; it does not authorize adding repository or session context. Never send
-secrets, credentials, tokens, or unrelated files.
+Google Gemini and Antigravity CLI (`agy`) are cloud providers. Before invoking either, state which cloud provider will receive the prompt and identify every additional context source selected, such as file contents, a diff, logs, or a session summary. Obtain explicit confirmation after that disclosure whenever the payload includes code or other repository data. An explicit skill invocation authorizes sending its attached prompt text only; it does not authorize adding repository or session context. Never send secrets, credentials, tokens, or unrelated files. For `agy`, keep read-only isolation by default (detached temp worktree or empty temp dir + `--disable-slash-commands --sandbox`) and never pass `--dangerously-skip-permissions` without explicit user confirmation.
 
 Before invoking Ollama, resolve the effective endpoint from `OLLAMA_HOST`,
 using `http://127.0.0.1:11434` when the variable is unset. Parse the endpoint as
@@ -54,6 +48,7 @@ state-changing action and still requires the command body's user decision.
 
 On Codex:
 
+- Replace `/agy` suggestions with `$llm-tools:agy`.
 - Replace `/gemini` suggestions with `$llm-tools:gemini`.
 - Replace `/ollama` suggestions with `$llm-tools:ollama`.
 - Omit suggestions for `/codex`, `/llm-compare`, or `/review-loop`; those
@@ -81,6 +76,13 @@ llm_tools_run_provider() {
   local prompt="${3:?prompt is required}"
 
   case "$provider" in
+    agy)
+      local agy_args=(--disable-slash-commands --sandbox)
+      if [ -n "$model" ]; then
+        agy_args+=(--model "$model")
+      fi
+      agy "${agy_args[@]}" --print "$prompt"
+      ;;
     gemini)
       if [ -n "$model" ]; then
         gemini "$prompt" -m "$model"

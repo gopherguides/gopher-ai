@@ -1,7 +1,7 @@
 ---
 argument-hint: "[path] [--fix]"
 description: "Audit Tailwind CSS usage for best practices and consistency"
-allowed-tools: ["Bash(*setup-loop.sh*)", "Bash(fd:*)", "Bash(grep:*)", "Bash(ls:*)", "Read", "Write", "Edit", "Glob", "Grep", "AskUserQuestion"]
+allowed-tools: ["Bash(fd:*)", "Bash(grep:*)", "Bash(ls:*)", "Read", "Write", "Edit", "Glob", "Grep", "AskUserQuestion"]
 ---
 
 # Audit Tailwind CSS Usage
@@ -53,10 +53,6 @@ Reject any other focus value with a clear error. Without `--focus`, bind
 report sections, auto-fixes, counts, and completion criteria must operate only
 on `<AUDIT_CATEGORIES>`; do not inspect, report, or modify an unselected
 category.
-
-## Loop Initialization
-
-!`if [ ! -x "${CLAUDE_PLUGIN_ROOT}/scripts/setup-loop.sh" ]; then echo "ERROR: Plugin cache stale. Run /gopher-ai-refresh (or refresh-plugins.sh) and restart Claude Code."; exit 1; else "${CLAUDE_PLUGIN_ROOT}/scripts/setup-loop.sh" "tailwind-audit" "COMPLETE"; fi`
 
 ## Step 1: Discover Project Sources
 
@@ -271,15 +267,11 @@ Remaining issues: X (require manual review)
 
 ## Completion Criteria
 
-DO NOT output `<done>COMPLETE</done>` until ALL of these are TRUE:
+The work is complete when all of these are true:
 
 1. Every file in the complete retained `<AUDIT_SOURCE_FILES>` and applicable `<AUDIT_CSS_FILES>` bindings was scanned
 2. Only the selected categories were inspected and included in the audit report
 3. If `--fix` provided: only selected-category fixes were applied, ambiguous conflicts remain for manual review, and selected v3 migration findings remain unchanged
 4. A summary containing only selected-category counts is displayed
 
-```
-<done>COMPLETE</done>
-```
-
-**Safety:** if 15+ iterations without success, document blockers and ask.
+If you cannot meet a criterion, report what blocks it instead of claiming completion.

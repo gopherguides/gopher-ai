@@ -1,22 +1,23 @@
 # Review Loop — State Persistence
 
 Loaded by `commands/review-loop.md` Steps 1 and 4c. The state file is
-`.local/state/review-loop.loop.local.json`. Field names are part of the
-re-entry contract — Step 3 reads them back. Don't rename.
+`gopher-ai/review-loop.json` inside the worktree's git directory. Shell
+variables do not survive between tool calls, so set `STATE_FILE` again in every
+block that uses it.
 
 ## Step 1 — Initial persist (after argument parsing)
 
 ```bash
-STATE_FILE=".local/state/review-loop.loop.local.json"
-TMP="$STATE_FILE.tmp"
-jq --arg args "$ARGUMENTS" --argjson pass 0 --arg quick_mode "$QUICK_MODE" --arg gemini_tier "$GEMINI_TIER" \
-   '. + {args: $args, pass: $pass, quick_mode: $quick_mode, gemini_tier: $gemini_tier}' "$STATE_FILE" > "$TMP" && mv "$TMP" "$STATE_FILE"
+STATE_FILE="$(git rev-parse --path-format=absolute --git-path gopher-ai/review-loop.json)"
+mkdir -p "$(dirname "$STATE_FILE")"
+jq -n --arg args "$ARGUMENTS" --argjson pass 0 --arg quick_mode "$QUICK_MODE" --arg gemini_tier "$GEMINI_TIER" \
+   '{args: $args, pass: $pass, quick_mode: $quick_mode, gemini_tier: $gemini_tier}' > "$STATE_FILE"
 ```
 
 ## Step 4c — Persist scope/model selections
 
 ```bash
-STATE_FILE=".local/state/review-loop.loop.local.json"
+STATE_FILE="$(git rev-parse --path-format=absolute --git-path gopher-ai/review-loop.json)"
 TMP="$STATE_FILE.tmp"
 jq --arg scope "$REVIEW_SCOPE" --arg base_branch "$BASE_BRANCH" \
    --arg model "$MODEL" --arg file_paths "${FILE_PATHS:-}" \

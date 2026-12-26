@@ -1,7 +1,7 @@
 # Step F — Test Generation for Uncovered Code
 
 Loaded by `coverage-verification.md` Step F. Owns mode selection,
-`CHANGED_FUNC_NAMES` extraction, per-language test-writing conventions, and
+`CHANGED_FUNC_NAMES` extraction, test-writing expectations, and
 the final `coverage_tests_generated` state-file write.
 
 Only runs when Step E routes here for below-threshold coverage or the
@@ -64,62 +64,18 @@ covered), report this and return to the calling command's next step.
 
 ## Per-target test generation
 
-Generate tests appropriate for the detected project type. For each target
-uncovered function:
+Read each target and the tests already near it, then write tests in the
+project's own style and framework. Extend an existing table or parametrized
+test when there is one. Cover normal use, boundaries, and expected failures by
+asserting on behavior. A test that only executes lines to raise the percentage
+does not count.
 
-1. **Read the source file** and understand the function signature, parameters,
-   return types, and dependencies.
+Run every generated test from `$WORKTREE_PATH`. For Go, refresh the profile
+afterwards:
 
-2. **Check for existing test files** and **detect testing conventions** per
-   language.
-
-### Go
-
-- Check for existing test files following patterns from `<PLUGIN_ROOT>/skills/address-review/test-generation.md` Steps 4.5b-4.5c:
-  ```bash
-  ls "$WORKTREE_PATH/${FILE%.*}_test.go" 2>/dev/null || ls "$WORKTREE_PATH/$(dirname "$FILE")"/*_test.go 2>/dev/null
-  ```
-- Detect: stdlib `testing` vs `testify`, table-driven patterns
-  (`tests := []struct`), naming conventions
-- Generate table-driven tests with `t.Run()`, `t.Parallel()`, following
-  `test-gen.md` patterns
-- Verify: `go -C "$WORKTREE_PATH" test ./path/to/package/... -run "TestFunctionName" -v`
-- Re-run coverage: `go -C "$WORKTREE_PATH" test -coverprofile=.local/state/coverage.out ./... 2>/dev/null || true`
-
-### Node/TypeScript
-
-- Check for existing test files: `*.test.ts`, `*.spec.ts`, `__tests__/*.ts`
-- Detect: vitest vs jest vs mocha, describe/it patterns, assertion style
-- Generate tests following detected conventions (describe blocks, beforeEach setup)
-- Verify: `(cd "$WORKTREE_PATH" && npx vitest run <test-file>)` or `(cd "$WORKTREE_PATH" && npx jest <test-file>)`
-
-### Rust
-
-- Check for existing `#[cfg(test)]` modules in the same file or `tests/`
-  directory
-- Detect: built-in `#[test]` vs `rstest` vs `proptest`
-- Generate test functions with `#[test]` attribute, `assert_eq!` / `assert!`
-  macros
-- Verify: `(cd "$WORKTREE_PATH" && cargo test <test-name>)`
-
-### Python
-
-- Check for existing test files: `test_*.py`, `*_test.py` in the same or
-  `tests/` directory
-- Detect: pytest vs unittest, fixture patterns, parametrize decorators
-- Generate pytest functions with `@pytest.mark.parametrize` for multiple cases
-- Verify: `(cd "$WORKTREE_PATH" && pytest <test-file> -v)`
-
-## Test scenarios (all languages)
-
-For each target function include:
-
-- Happy path with typical inputs
-- Edge cases (nil/empty/boundary values)
-- Error scenarios (invalid input, expected failures)
-- If existing table/parametrized tests exist for the function, add new cases
-  to them
-- If no test exists, create a new test following project conventions
+```bash
+go -C "$WORKTREE_PATH" test -coverprofile=.local/state/coverage.out ./... 2>/dev/null || true
+```
 
 ## Persist count and return
 

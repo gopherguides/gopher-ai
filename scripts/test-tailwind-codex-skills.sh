@@ -15,7 +15,7 @@ fail() {
   exit 1
 }
 
-if rg --hidden -n -i --glob '!**/lib/screenshot-evidence.md' 'mcp' "$PLUGIN_DIR"; then
+if rg --hidden -n -i 'mcp' "$PLUGIN_DIR"; then
   fail "Tailwind plugin still references removed MCP tooling"
 fi
 
@@ -91,9 +91,6 @@ for contract in \
   '$ARGUMENTS' \
   '${CLAUDE_PLUGIN_ROOT}' \
   '$tailwind:<skill-name>' \
-  'skip every `Loop Initialization` section' \
-  '`setup-loop.sh`' \
-  '`<done>...</done>`' \
   'audit and optimize are read-only unless `--fix` is present' \
   'Do not modify project files, install dependencies, or overwrite generated CSS' \
   'bundled Tailwind references first'; do
@@ -126,102 +123,18 @@ for example_file in \
 done
 
 MIGRATE_COMMAND="$PLUGIN_DIR/commands/migrate.md"
-assert_contains "$MIGRATE_COMMAND" '## Read-only Preview (`--check`)'
-assert_contains "$MIGRATE_COMMAND" 'Do not edit files, install or remove dependencies, rename or delete configuration, or run a build that overwrites generated CSS.'
-assert_contains "$MIGRATE_COMMAND" '### Preview Completion Criteria'
-assert_contains "$MIGRATE_COMMAND" 'No project files, dependencies, or generated CSS changed'
-assert_contains "$MIGRATE_COMMAND" '| `@tailwindcss/forms` | Preserve/install the package; add `@plugin "@tailwindcss/forms";` |'
-assert_contains "$MIGRATE_COMMAND" 'Do not uninstall packages referenced by generated `@plugin` directives.'
-assert_contains "$MIGRATE_COMMAND" '## Preservation Flags'
-assert_contains "$MIGRATE_COMMAND" 'When `--backup` is present and `--check` is absent'
-assert_contains "$MIGRATE_COMMAND" 'When `--keep-config` is present'
-assert_contains "$MIGRATE_COMMAND" 'Do not ask how to dispose of the old configuration'
-assert_contains "$MIGRATE_COMMAND" '`<CSS_ENTRIES>`, rebase every content glob'
-assert_contains "$MIGRATE_COMMAND" '`./src/**/*.tsx` becomes `./**/*.tsx`'
-assert_contains "$MIGRATE_COMMAND" 'resolve to the same files as the v3 content patterns'
-assert_contains "$MIGRATE_COMMAND" '`content.files`'
-assert_contains "$MIGRATE_COMMAND" '`content.relative`'
-assert_contains "$MIGRATE_COMMAND" '@import "tailwindcss" important;'
-assert_contains "$MIGRATE_COMMAND" '### Selector-form `important`'
-assert_contains "$MIGRATE_COMMAND" 'Do not translate a selector value to the boolean `important` import.'
-assert_contains "$MIGRATE_COMMAND" 'derive a distinct sibling output path and bind it to `<CSS_OUTPUT>`'
-assert_contains "$MIGRATE_COMMAND" '"css": "tailwindcss -i <CSS_ENTRY> -o <CSS_OUTPUT> --minify"'
-assert_contains "$MIGRATE_COMMAND" '`@config` paths separately for each entry. Read every original entry in'
-assert_contains "$MIGRATE_COMMAND" 'original `<CSS_ENTRY>` and merge that block for the primary entry.'
-assert_contains "$MIGRATE_COMMAND" 'original `<CSS_ENTRY>` and merge that block for the primary entry. Never'
-assert_contains "$MIGRATE_COMMAND" 'replace the entire CSS entry with the generated block; apply this preservation'
-assert_contains "$MIGRATE_COMMAND" 'Replace only the three legacy `@tailwind base;`'
-assert_contains "$MIGRATE_COMMAND" "CSS's legal import region"
-assert_contains "$MIGRATE_COMMAND" 'Preserve every custom import, `@layer` block, `@apply` rule, at-rule,'
-assert_contains "$MIGRATE_COMMAND" 'apply the verified in-place merge'
-assert_contains "$MIGRATE_COMMAND" '### Direct Theme Namespace Replacements'
-assert_contains "$MIGRATE_COMMAND" '--color-*: initial;'
-assert_contains "$MIGRATE_COMMAND" 'Do not reset namespaces that appear only'
-assert_contains "$MIGRATE_COMMAND" '@config "<RELATIVE_CONFIG_PATH>";'
-assert_contains "$MIGRATE_COMMAND" '### Safelist Preservation'
-assert_contains "$MIGRATE_COMMAND" '@source inline("<LITERAL_CLASS>");'
-assert_contains "$MIGRATE_COMMAND" 'v4 brace expansion only after'
-assert_contains "$MIGRATE_COMMAND" 'regular expressions, pattern'
-assert_contains "$MIGRATE_COMMAND" 'do not remove the'
-assert_contains "$MIGRATE_COMMAND" 'while any parsed field remained unresolved or referenced by `@config`'
-assert_contains "$MIGRATE_COMMAND" '### Raw Content Preservation'
-assert_contains "$MIGRATE_COMMAND" 'raw value only when it is a static string. Enumerate the exact complete class'
-assert_contains "$MIGRATE_COMMAND" "candidates that the project's v3 scanner derives from that string"
-assert_contains "$MIGRATE_COMMAND" 'comparing the complete candidate and generated-utility'
-assert_contains "$MIGRATE_COMMAND" 'through `@config` alone is not proof that raw-content semantics are equivalent'
-assert_contains "$MIGRATE_COMMAND" '### Prefix Preservation'
-assert_contains "$MIGRATE_COMMAND" '@import "tailwindcss" prefix(<PREFIX>);'
-assert_contains "$MIGRATE_COMMAND" '@import "tailwindcss" prefix(<PREFIX>) important;'
-assert_contains "$MIGRATE_COMMAND" '`tw-flex` to `tw:flex`'
-assert_contains "$MIGRATE_COMMAND" '`hover:tw-bg-red-500` to `tw:hover:bg-red-500`'
-assert_contains "$MIGRATE_COMMAND" 'verify every migrated token produces the corresponding v4'
-assert_contains "$MIGRATE_COMMAND" '### Custom Separator Preservation'
-assert_contains "$MIGRATE_COMMAND" '`safelist`, `prefix`, `separator`, `corePlugins`'
-assert_contains "$MIGRATE_COMMAND" 'Parse the v3 `separator` independently of `prefix`'
-assert_contains "$MIGRATE_COMMAND" 'source files, raw content, safelist entries, `@apply`, and plugin-generated'
-assert_contains "$MIGRATE_COMMAND" "Rewrite each complete confirmed token to v4's \`:\` variant separator"
-assert_contains "$MIGRATE_COMMAND" 'compare the generated selector and'
-assert_contains "$MIGRATE_COMMAND" 'V4 `@config` does not support `separator`'
-assert_contains "$MIGRATE_COMMAND" 'Every raw content entry has an exactly equivalent v4 inline source'
-assert_contains "$MIGRATE_COMMAND" 'The v3 prefix import and every prefixed utility are migrated and verified losslessly'
-assert_contains "$MIGRATE_COMMAND" 'Every custom-separator token is rewritten to v4 colon form with generated equivalence verified'
-assert_contains "$MIGRATE_COMMAND" 'bind the complete set to `<CSS_ENTRIES>`'
-assert_contains "$MIGRATE_COMMAND" 'Generate an equivalent converted configuration block for every independently'
-assert_contains "$MIGRATE_COMMAND" 'Never omit converted configuration merely because an entry is secondary.'
-assert_contains "$MIGRATE_COMMAND" 'Every independently built CSS entry contains equivalent converted configuration'
-assert_contains "$MIGRATE_COMMAND" 'Bind the directory containing the selected v3 configuration and its application'
-assert_contains "$MIGRATE_COMMAND" 'Bind that verified owner to `<PACKAGE_ROOT>`'
-assert_contains "$MIGRATE_COMMAND" 'selector bound to `<WORKSPACE_MEMBER>`.'
-assert_contains "$MIGRATE_COMMAND" 'Never run an unscoped dependency or'
-assert_contains "$MIGRATE_COMMAND" 'the requested member manifest and owning lockfile receive dependency changes'
-assert_contains "$MIGRATE_COMMAND" '`<WORKSPACE_MEMBER>` selector from `<PACKAGE_ROOT>` so the owning lockfile is'
-assert_contains "$MIGRATE_COMMAND" '### Preset Chain Preservation'
-assert_contains "$MIGRATE_COMMAND" 'replacements, `theme.extend`, `safelist`, `prefix`, `separator`, `corePlugins`,'
-assert_contains "$MIGRATE_COMMAND" '`presets`, `darkMode`'
-assert_contains "$MIGRATE_COMMAND" 'Recursively resolve a preset only when every link is a statically'
-assert_contains "$MIGRATE_COMMAND" 'Do not partially migrate a preset chain.'
-assert_contains "$MIGRATE_COMMAND" 'block migration completion and config removal.'
-assert_contains "$MIGRATE_COMMAND" 'compare the fully resolved effective v3'
-assert_contains "$MIGRATE_COMMAND" 'all referenced local preset files unchanged'
-assert_contains "$MIGRATE_COMMAND" 'Every preset chain is fully resolved and migrated with equivalent generated behavior'
-assert_contains "$MIGRATE_COMMAND" '### Core Plugin Preservation'
-assert_contains "$MIGRATE_COMMAND" '`corePlugins: { preflight: false }`'
-assert_contains "$MIGRATE_COMMAND" '@layer theme, base, components, utilities;'
-assert_contains "$MIGRATE_COMMAND" '@import "tailwindcss/theme.css" layer(theme);'
-assert_contains "$MIGRATE_COMMAND" '@import "tailwindcss/utilities.css" layer(utilities);'
-assert_contains "$MIGRATE_COMMAND" '@import "tailwindcss/theme.css" layer(theme) prefix(<PREFIX>);'
-assert_contains "$MIGRATE_COMMAND" '@import "tailwindcss/utilities.css" layer(utilities) prefix(<PREFIX>) important;'
-assert_contains "$MIGRATE_COMMAND" 'setting, and block migration completion and config removal. JavaScript'
-assert_contains "$MIGRATE_COMMAND" '`@config` does not support `corePlugins` in v4'
-assert_contains "$MIGRATE_COMMAND" 'contains no preflight import'
-assert_contains "$MIGRATE_COMMAND" 'every other disabled core plugin remains unresolved with the config retained'
-assert_not_matches "$MIGRATE_COMMAND" 'tailwindcss -i \./src/input\.css'
-for integration in CLI PostCSS; do
-  assert_contains "$MIGRATE_COMMAND" "### $integration Verification"
-  assert_contains "$MIGRATE_COMMAND" "### $integration Migration Completion Criteria"
-  assert_contains "$MIGRATE_COMMAND" "### $integration Migration Next Steps"
+for contract in \
+  'npx @tailwindcss/upgrade' \
+  'never pass `--force`' \
+  "The user's checkout must be unchanged." \
+  '`@config`' \
+  '**`safelist`** is not supported' \
+  '**`corePlugins`** is not supported' \
+  '**`separator`** is not supported' \
+  'Safari 16.4, Chrome 111, and Firefox 128' \
+  'while an unresolved setting changes generated CSS'; do
+  assert_contains "$MIGRATE_COMMAND" "$contract"
 done
-assert_contains "$MIGRATE_COMMAND" 'Use only the migration completion criteria for the selected integration.'
 
 INIT_COMMAND="$PLUGIN_DIR/commands/init.md"
 INIT_SKILL="$PLUGIN_DIR/skills/init/SKILL.md"
@@ -265,17 +178,13 @@ assert_not_matches "$INIT_COMMAND" 'tailwindcss -i \./css/input\.css'
 
 for package_command in 'pnpm add -D' 'yarn add -D' 'bun add -d'; do
   assert_contains "$INIT_COMMAND" "$package_command"
-  assert_contains "$MIGRATE_COMMAND" "$package_command"
 done
 for package_file in package-lock.json pnpm-lock.yaml yarn.lock bun.lock bun.lockb; do
   assert_contains "$INIT_COMMAND" "$package_file"
-  assert_contains "$MIGRATE_COMMAND" "$package_file"
 done
-for package_workflow in "$INIT_COMMAND" "$MIGRATE_COMMAND"; do
-  assert_contains "$package_workflow" '## Package Manager Selection'
-  assert_contains "$package_workflow" 'Do not create a lockfile for a different package manager.'
-  assert_not_matches "$package_workflow" 'npx[[:space:]]+@tailwindcss/cli'
-done
+assert_contains "$INIT_COMMAND" '## Package Manager Selection'
+assert_contains "$INIT_COMMAND" 'Do not create a lockfile for a different package manager.'
+assert_not_matches "$INIT_COMMAND" 'npx[[:space:]]+@tailwindcss/cli'
 
 OPTIMIZE_COMMAND="$PLUGIN_DIR/commands/optimize.md"
 assert_contains "$OPTIMIZE_COMMAND" '### Local CLI Measurement'

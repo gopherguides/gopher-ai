@@ -1,11 +1,11 @@
 ---
-name: test-gen
-description: "Generates idiomatic table-driven Go tests for a selected file, function, or package and verifies them. Use when test coverage is missing; do not use to diagnose an existing test failure."
-argument-hint: "<file|function>"
+name: agy
+description: "Delegates an explicit analysis, code review, or implementation request to Antigravity CLI (agy) with a disclosed cloud-data boundary and read-only isolation by default. Use only when the user asks to consult Antigravity; do not invoke implicitly or send repository context without explicit confirmation."
+argument-hint: "[--model <id>] [--effort low|medium|high|xhigh|max] [--write] <prompt>"
 disable-model-invocation: true
 ---
 
-# Test Gen
+# Antigravity CLI (`agy`)
 
 ## Plugin Resource Resolution
 
@@ -20,4 +20,4 @@ Read both files completely, then apply the adapter while following the command
 body:
 
 1. `<PLUGIN_ROOT>/lib/codex-command-adapter.md`
-2. `<PLUGIN_ROOT>/commands/test-gen.md`
+2. `<PLUGIN_ROOT>/commands/agy.md`

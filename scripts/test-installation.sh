@@ -7,6 +7,7 @@ ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 MARKETPLACE="$ROOT_DIR/.claude-plugin/marketplace.json"
 ERRORS=0
+unset PLUGIN_ROOT PLUGIN_DATA CLAUDE_PLUGIN_ROOT CLAUDE_PLUGIN_DATA
 
 line_absence_status() {
   local checker="$1"
@@ -315,7 +316,7 @@ if ! (
 else
   EXPECTED_ARCHIVE_TEMPLATE="$ARCHIVE_TEMP_DIR/gopher-ai-archive-members.XXXXXX"
   if ! awk -v expected="$EXPECTED_ARCHIVE_TEMPLATE" \
-    '$0 != expected { exit 1 } END { exit NR == 3 ? 0 : 1 }' \
+    '$0 != expected { exit 1 } END { exit NR == 4 ? 0 : 1 }' \
     "$ARCHIVE_MKTEMP_LOG"; then
     echo "FAIL (unexpected mktemp arguments)"
     sed -n '1,20p' "$ARCHIVE_MKTEMP_LOG"
@@ -339,8 +340,8 @@ CODEX_GOPHER_GUIDES_CLEAR_SKILL="$ROOT_DIR/dist/codex/plugins/gopher-guides/skil
 GEMINI_GO_WORKFLOW_SKILL="$ROOT_DIR/dist/gemini/gopher-ai-go-workflow/skills/start-issue/SKILL.md"
 GEMINI_GOPHER_GUIDES_SKILL="$ROOT_DIR/dist/gemini/gopher-ai-gopher-guides/skills/gopher-guides/SKILL.md"
 GEMINI_GOPHER_GUIDES_CLEAR_SKILL="$ROOT_DIR/dist/gemini/gopher-ai-gopher-guides/skills/clear-cache/SKILL.md"
-GEMINI_GO_DEV_ROUTER="$ROOT_DIR/dist/gemini/gopher-ai-go-dev/skills/explain/SKILL.md"
-GEMINI_GO_DEV_COMMAND="$ROOT_DIR/dist/gemini/gopher-ai-go-dev/commands/explain.toml"
+GEMINI_GO_DEV_ROUTER="$ROOT_DIR/dist/gemini/gopher-ai-go-dev/skills/verify/SKILL.md"
+GEMINI_GO_DEV_COMMAND="$ROOT_DIR/dist/gemini/gopher-ai-go-dev/commands/verify.toml"
 BUILT_RESOURCE_FAILURE=""
 for codex_skill in "$CODEX_GO_WORKFLOW_SKILL" "$CODEX_GOPHER_GUIDES_SKILL" "$CODEX_GOPHER_GUIDES_CLEAR_SKILL"; do
   if [ ! -f "$codex_skill" ]; then
@@ -778,7 +779,7 @@ else
   fi
   for asset in \
     "gopher-ai-go-workflow/lib/ship/local-review.md" \
-    "gopher-ai-go-dev/commands/bench.md" \
+    "gopher-ai-go-dev/commands/verify.md" \
     "gopher-ai-go-dev/lib/codex-command-adapter.md" \
     "gopher-ai-go-dev/scripts/validate-skills.py" \
     "gopher-ai-llm-tools/prompts/codex-review.md" \
@@ -863,7 +864,7 @@ if ! grep -Fq 'Run this command with your shell tool' "$OPENCODE_DIST/commands/g
    ! grep -Fq 'cleanup-loop.sh" "$ARGUMENTS"' "$OPENCODE_DIST/commands/go-workflow/cancel-loop.md"; then
   OPENCODE_BUILD_ERRORS="$OPENCODE_BUILD_ERRORS\n  cancel-loop did not become an agent-run shell instruction"
 fi
-if ! grep -Fq 'description: "Auto-fix Go linting issues with golangci-lint"' "$OPENCODE_DIST/commands/go-dev/lint-fix.md"; then
+if ! grep -Fq 'description: "Run full pre-push verification: build, test, lint, vet, dev-server checks"' "$OPENCODE_DIST/commands/go-dev/verify.md"; then
   OPENCODE_BUILD_ERRORS="$OPENCODE_BUILD_ERRORS\n  command description was dropped"
 fi
 if grep -rlE '\$\{CLAUDE_PLUGIN_ROOT\}|\$\{CLAUDE_PLUGIN_ROOT:-\}|<PLUGIN_ROOT>' "$OPENCODE_DIST/skills" "$OPENCODE_DIST/commands" "$OPENCODE_DIST/agents" >/dev/null 2>&1; then
@@ -890,7 +891,7 @@ echo -n "OpenCode installer installs, reinstalls, and uninstalls safely... "
 OPENCODE_TEST_CONFIG=$(mktemp -d)/opencode
 OPENCODE_INSTALL_ERRORS=""
 mkdir -p "$OPENCODE_TEST_CONFIG/commands/go-dev" "$OPENCODE_TEST_CONFIG/skills/mine" "$OPENCODE_TEST_CONFIG/agents"
-printf '%s\n' 'user command' > "$OPENCODE_TEST_CONFIG/commands/go-dev/lint-fix.md"
+printf '%s\n' 'user command' > "$OPENCODE_TEST_CONFIG/commands/go-dev/verify.md"
 printf -- '---\nname: mine\ndescription: user skill\n---\n' > "$OPENCODE_TEST_CONFIG/skills/mine/SKILL.md"
 printf '%s\n' '{"$schema":"https://opencode.ai/config.json","model":"user/model"}' > "$OPENCODE_TEST_CONFIG/opencode.json"
 OPENCODE_USER_CONFIG_SHA=$(archive_sha256 "$OPENCODE_TEST_CONFIG/opencode.json")
@@ -898,9 +899,9 @@ if ! "$ROOT_DIR/scripts/install-opencode.sh" --config-dir "$OPENCODE_TEST_CONFIG
   OPENCODE_INSTALL_ERRORS="$OPENCODE_INSTALL_ERRORS\n  first install failed: $(sed -n '1p' /tmp/gopher-ai-opencode-install.log)"
 fi
 OPENCODE_ABS_CONFIG=$(cd "$OPENCODE_TEST_CONFIG" && pwd -P)
-[ "$(cat "$OPENCODE_TEST_CONFIG/commands/go-dev/lint-fix.md")" = "user command" ] ||
+[ "$(cat "$OPENCODE_TEST_CONFIG/commands/go-dev/verify.md")" = "user command" ] ||
   OPENCODE_INSTALL_ERRORS="$OPENCODE_INSTALL_ERRORS\n  overwrote a user command"
-grep -q 'Skipping commands/go-dev/lint-fix.md' /tmp/gopher-ai-opencode-install.log ||
+grep -q 'Skipping commands/go-dev/verify.md' /tmp/gopher-ai-opencode-install.log ||
   OPENCODE_INSTALL_ERRORS="$OPENCODE_INSTALL_ERRORS\n  did not report the skipped user command"
 [ -f "$OPENCODE_TEST_CONFIG/skills/mine/SKILL.md" ] ||
   OPENCODE_INSTALL_ERRORS="$OPENCODE_INSTALL_ERRORS\n  removed a user skill"
@@ -920,7 +921,7 @@ fi
 if ! (cd "$(mktemp -d)" && "$OPENCODE_TEST_CONFIG/gopher-ai/plugins/go-workflow/scripts/cleanup-loop.sh" >/tmp/gopher-ai-opencode-cleanup.log 2>&1); then
   OPENCODE_INSTALL_ERRORS="$OPENCODE_INSTALL_ERRORS\n  installed cleanup-loop.sh failed: $(sed -n '1p' /tmp/gopher-ai-opencode-cleanup.log)"
 fi
-grep -Fxq 'commands/go-dev/lint-fix.md' "$OPENCODE_TEST_CONFIG/gopher-ai/manifest.txt" &&
+grep -Fxq 'commands/go-dev/verify.md' "$OPENCODE_TEST_CONFIG/gopher-ai/manifest.txt" &&
   OPENCODE_INSTALL_ERRORS="$OPENCODE_INSTALL_ERRORS\n  manifest claims the skipped user command"
 OPENCODE_FIRST_MANIFEST=$(cat "$OPENCODE_TEST_CONFIG/gopher-ai/manifest.txt")
 mkdir -p "$OPENCODE_TEST_CONFIG/skills/gopher-ai/go-dev/retired-skill"
@@ -940,7 +941,7 @@ if ! "$ROOT_DIR/scripts/install-opencode.sh" --config-dir "$OPENCODE_TEST_CONFIG
   OPENCODE_INSTALL_ERRORS="$OPENCODE_INSTALL_ERRORS\n  uninstall failed: $(sed -n '1p' /tmp/gopher-ai-opencode-uninstall.log)"
 fi
 OPENCODE_REMAINING=$(cd "$OPENCODE_TEST_CONFIG" && find . -type f | LC_ALL=C sort | tr '\n' ' ')
-[ "$OPENCODE_REMAINING" = "./commands/go-dev/lint-fix.md ./opencode.json ./skills/mine/SKILL.md " ] ||
+[ "$OPENCODE_REMAINING" = "./commands/go-dev/verify.md ./opencode.json ./skills/mine/SKILL.md " ] ||
   OPENCODE_INSTALL_ERRORS="$OPENCODE_INSTALL_ERRORS\n  uninstall left or removed the wrong files: $OPENCODE_REMAINING"
 rm -rf "$(dirname "$OPENCODE_TEST_CONFIG")"
 OPENCODE_UNOWNED_CONFIG=$(mktemp -d)/opencode
@@ -1221,7 +1222,7 @@ elif ! grep -Fq 'Done with failures: Codex CLI' /tmp/gopher-ai-installall-unlaun
   sed -n '1,80p' /tmp/gopher-ai-installall-unlaunchable-codex.log
   ERRORS=$((ERRORS + 1))
 elif [ ! -f "$TMP_HOME/.config/opencode/gopher-ai/manifest.txt" ] ||
-     [ ! -f "$TMP_HOME/.config/opencode/commands/go-dev/lint-fix.md" ]; then
+     [ ! -f "$TMP_HOME/.config/opencode/commands/go-dev/verify.md" ]; then
   echo "FAIL (OpenCode install did not run after the Codex failure)"
   sed -n '1,80p' /tmp/gopher-ai-installall-unlaunchable-codex.log
   ERRORS=$((ERRORS + 1))
@@ -1751,7 +1752,7 @@ else
   echo "OK"
 fi
 
-echo -n "Plugin refresh retains superseded version roots... "
+echo -n "Plugin refresh updates a develop-only clone and retains superseded version roots... "
 REFRESH_HOME=$(mktemp -d)
 REFRESH_MARKETPLACE="$REFRESH_HOME/.claude/plugins/marketplaces/gopher-ai"
 REFRESH_REMOTE="$REFRESH_HOME/gopher-ai.git"
@@ -1771,7 +1772,9 @@ git -C "$REFRESH_MARKETPLACE" add .
 git -C "$REFRESH_MARKETPLACE" commit -qm "test: initialize refresh fixture"
 git init -q --bare "$REFRESH_REMOTE"
 git -C "$REFRESH_MARKETPLACE" remote add origin "$REFRESH_REMOTE"
-git -C "$REFRESH_MARKETPLACE" push -q -u origin main
+git -C "$REFRESH_MARKETPLACE" push -q -u origin main main:develop
+git -C "$REFRESH_MARKETPLACE" config remote.origin.fetch '+refs/heads/develop:refs/remotes/origin/develop'
+git -C "$REFRESH_MARKETPLACE" update-ref -d refs/remotes/origin/main
 if ! HOME="$REFRESH_HOME" bash "$ROOT_DIR/scripts/refresh-plugins.sh" \
   >/tmp/gopher-ai-refresh-retention.log 2>&1; then
   echo "FAIL (refresh exited non-zero)"

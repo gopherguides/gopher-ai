@@ -1163,7 +1163,6 @@ def coverage_failures():
 
 def dependency_callsite_failures():
     callers = (
-        ROOT / "detent.yaml",
         ROOT / "plugins" / "productivity" / "commands" / "release.md",
     )
     failures = []

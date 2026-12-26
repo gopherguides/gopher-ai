@@ -1,7 +1,7 @@
 ---
 argument-hint: "[path]"
 description: "Run full pre-push verification: build, test, lint, vet, dev-server checks"
-allowed-tools: ["Bash(*setup-loop.sh*)", "Bash(go:*)", "Bash(golangci-lint:*)", "Bash(templ:*)", "Bash(sqlc:*)", "Bash(awk:*)", "Bash(tail:*)", "Bash(command:*)", "Bash(echo:*)", "Read", "Write", "Edit", "Glob", "Grep", "AskUserQuestion"]
+allowed-tools: ["Bash(go:*)", "Bash(golangci-lint:*)", "Bash(templ:*)", "Bash(sqlc:*)", "Bash(awk:*)", "Bash(tail:*)", "Bash(command:*)", "Bash(echo:*)", "Read", "Write", "Edit", "Glob", "Grep", "AskUserQuestion"]
 ---
 
 **If `$ARGUMENTS` is empty or not provided:**
@@ -10,13 +10,9 @@ Run verification on entire project.
 
 **Usage:** `/verify [path]`. `/verify` (entire project), `/verify ./pkg/...`, `/verify ./cmd/server/...`.
 
-**Workflow:** `go vet` → `go build` → `go test` → `golangci-lint` (if available, with auto-fix) → check dev-server logs (Air/Vite) → fix issues automatically where safe, report others → loop until all blocking checks pass.
+**Workflow:** `go vet` → `go build` → `go test` → `golangci-lint` (if available, with auto-fix) → check dev-server logs (Air/Vite) → fix issues automatically where safe, report others → repeat until all blocking checks pass.
 
 This is your pre-push sanity check.
-
-## Loop Initialization
-
-!`if [ ! -x "${CLAUDE_PLUGIN_ROOT}/scripts/setup-loop.sh" ]; then echo "ERROR: Plugin cache stale. Run /gopher-ai-refresh (or refresh-plugins.sh) and restart Claude Code."; exit 1; else "${CLAUDE_PLUGIN_ROOT}/scripts/setup-loop.sh" "verify" "COMPLETE"; fi`
 
 ## Configuration
 
@@ -43,7 +39,7 @@ If issues found, **non-blocking**: report with file:line refs, attempt obvious f
 go build $TARGET_PATH 2>&1
 ```
 
-If errors, auto-fix using build-fix patterns:
+If errors, fix them:
 
 1. Parse errors by file, group related errors
 2. Read failing files for context
@@ -76,7 +72,7 @@ If failing, ask via `AskUserQuestion`: "Tests are failing (shown above). Would y
 | Option | Action |
 |--------|--------|
 | **Yes, fix tests** | Read test files + code under test, attempt targeted fixes (max 3 attempts before asking again) |
-| **No, stop here** | Exit without `<done>COMPLETE</done>` |
+| **No, stop here** | Stop and report verification as failed |
 
 ## Step 4: golangci-lint (code quality)
 
@@ -142,7 +138,7 @@ If auto-fixes were applied, list them.
 
 ## Notes
 
-- Auto-fixes build errors and lint issues using proven `/build-fix` and `/lint-fix` patterns
+- Auto-fixes build errors and lint issues
 - **Blocks on:** build errors, test failures
 - **Non-blocking:** vet issues, unfixable lint, dev-server warnings
 - Test failures are never auto-fixed without user approval — avoids masking real bugs
@@ -150,7 +146,7 @@ If auto-fixes were applied, list them.
 
 ## Completion Criteria
 
-DO NOT output `<done>COMPLETE</done>` until ALL of these are TRUE:
+The work is complete when all of these are true:
 
 1. `go vet` ran (issues fixed or reported)
 2. `go build $TARGET_PATH` exits 0
@@ -158,8 +154,4 @@ DO NOT output `<done>COMPLETE</done>` until ALL of these are TRUE:
 4. `golangci-lint` ran or skipped (if not installed)
 5. Dev-server logs checked or skipped (if no config)
 
-```
-<done>COMPLETE</done>
-```
-
-**NEVER output if:** build errors remain, tests failing, or 15+ iterations (ask user instead).
+If build errors or test failures remain, report that and do not claim completion.

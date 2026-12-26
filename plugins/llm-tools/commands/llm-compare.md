@@ -1,7 +1,7 @@
 ---
 argument-hint: "[--tier flex|standard|priority] <prompt>"
 description: "Compare responses from multiple LLMs"
-allowed-tools: ["Bash(codex:*)", "Bash(gemini:*)", "Bash(ollama:*)", "Bash(npx:*)", "Bash(command:*)", "Bash(echo:*)", "Bash(git:*)", "Bash(cat:*)", "Bash(sleep:*)", "Read", "AskUserQuestion"]
+allowed-tools: ["Bash(codex:*)", "Bash(agy:*)", "Bash(gemini:*)", "Bash(ollama:*)", "Bash(npx:*)", "Bash(command:*)", "Bash(echo:*)", "Bash(git:*)", "Bash(cat:*)", "Bash(mktemp:*)", "Bash(rm:*)", "Bash(sleep:*)", "Read", "AskUserQuestion"]
 ---
 
 # Compare Multiple LLMs
@@ -19,7 +19,7 @@ Run the same prompt through multiple LLMs and compare responses.
 | `/llm-compare what are the security risks here` | Security analysis |
 | `/llm-compare is this the idiomatic Go approach` | Best practices |
 
-**Available LLMs:** OpenAI (`codex`, cloud, strong reasoning) · Gemini (`gemini`, cloud, good at analysis) · Ollama (`ollama`, local, private, various models).
+**Available LLMs:** OpenAI (`codex`, cloud, strong reasoning) · Antigravity (`agy`, cloud, Neon / multi-model) · Gemini (`gemini`, cloud, good at analysis) · Ollama (`ollama`, local, private, various models).
 
 Ask: "What question would you like multiple LLMs to answer?"
 
@@ -31,7 +31,7 @@ Compare responses from multiple LLMs for: `$ARGUMENTS`.
 
 ## 1. Select LLMs to Compare
 
-`AskUserQuestion` (select 2-3): OpenAI / Gemini / Ollama. Default: all available.
+`AskUserQuestion` (select 2-4): OpenAI / Antigravity (`agy`) / Gemini / Ollama. Default: all available.
 
 For each selected, verify availability:
 
@@ -41,6 +41,7 @@ CODEX_AVAILABLE=false
 if command -v codex &>/dev/null; then
   CODEX_CMD="codex"; CODEX_AVAILABLE=true
 fi
+command -v agy >/dev/null 2>&1 && AGY_AVAILABLE=true || AGY_AVAILABLE=false
 command -v gemini >/dev/null 2>&1 && GEMINI_AVAILABLE=true || GEMINI_AVAILABLE=false
 command -v ollama >/dev/null 2>&1 && OLLAMA_AVAILABLE=true || OLLAMA_AVAILABLE=false
 ```
@@ -64,7 +65,7 @@ download or execute a package as part of the availability check.
 
 ## 2. Select Models (Optional)
 
-For each LLM, ask if user wants to specify a model. Defaults: **OpenAI** provider default with no `-m` flag, **Gemini** CLI Auto routing with no `-m` flag.
+For each LLM, ask if user wants to specify a model. Defaults: **OpenAI** provider default with no `-m` flag, **Antigravity (`agy`)** `gemini-4-neon-high` (or CLI default with no `--model` flag; run `agy models` to list available models), **Gemini** CLI Auto routing with no `-m` flag.
 
 For Ollama, verify the local server is running before listing models:
 
@@ -89,6 +90,7 @@ Ollama models are installed, ask whether to pull an example model such as
 skip Ollama, or abort.
 
 If the user specifies a custom OpenAI model, store it as `OPENAI_MODEL`; otherwise leave `OPENAI_MODEL` unset or empty.
+If the user specifies an Antigravity model or effort, store them as `AGY_MODEL` (default `gemini-4-neon-high` or empty for CLI default) and `AGY_EFFORT` (optional: `low|medium|high|xhigh|max`).
 If the user specifies a custom Gemini model, store it as `GEMINI_MODEL`; otherwise leave `GEMINI_MODEL` unset or empty.
 
 ## 3. Include Context (Optional)
@@ -137,6 +139,20 @@ fi
 
 $CODEX_CMD exec "${OPENAI_MODEL_ARGS[@]}" -s read-only -c model_reasoning_effort="high" --skip-git-repo-check "$CLEAN_PROMPT"
 
+# Antigravity (isolated read-only dir; never mutates the caller's working tree)
+AGY_ARGS=(--disable-slash-commands --sandbox)
+if [ -n "${AGY_MODEL:-}" ]; then
+  AGY_ARGS+=(--model "$AGY_MODEL")
+fi
+if [ -n "${AGY_EFFORT:-}" ]; then
+  AGY_ARGS+=(--effort "$AGY_EFFORT")
+fi
+AGY_TMP_DIR=$(mktemp -d "${TMPDIR:-/tmp}/agy-compare-XXXXXX")
+(cd "$AGY_TMP_DIR" && agy "${AGY_ARGS[@]}" --print-timeout 300s --print "READ-ONLY MODE: Do not edit files or run mutating commands.
+
+$CLEAN_PROMPT")
+rm -rf "$AGY_TMP_DIR"
+
 # Gemini (Auto routing by default; include -m only when GEMINI_MODEL is set)
 GEMINI_MODEL_ARGS=()
 if [ -n "${GEMINI_MODEL:-}" ]; then
@@ -156,6 +172,11 @@ If `codex exec` fails (non-zero exit or no output), do NOT silently skip. Displa
 ## LLM Comparison: <prompt>
 
 ### OpenAI (Codex provider default)
+[Response]
+
+---
+
+### Antigravity (`agy` — <selected model or default>)
 [Response]
 
 ---
@@ -215,7 +236,7 @@ After the report, if review-fix detection was active: check if ANY LLM produced 
 
 - 3 LLMs takes longer than 1 — set expectations
 - Local Ollama models may be slower but keep data private
-- Cloud LLMs (Codex, Gemini) are typically faster but require connectivity
+- Cloud LLMs (Codex, Antigravity, Gemini) are typically faster but require connectivity
 
 ## Example
 
