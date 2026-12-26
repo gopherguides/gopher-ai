@@ -48,8 +48,8 @@ loads the custom agent definition and applies its model policy:
 |------|--------|--------------|
 | Explore | `explore-prompt.md` | `inherit` |
 | Implementer | `implementer-prompt.md` | `inherit` |
-| Spec Review | `spec-review-prompt.md` | `sonnet` |
-| Quality Review | `quality-review-prompt.md` | `sonnet` |
+| Spec Review | `spec-review-prompt.md` | inherit |
+| Quality Review | `quality-review-prompt.md` | inherit |
 
 Do not pass a per-dispatch model unless the user explicitly requests a one-off
 override. To override all Claude Code subagent models for a run, set

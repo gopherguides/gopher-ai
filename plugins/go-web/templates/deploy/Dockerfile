@@ -1,4 +1,4 @@
-FROM golang:1.25-alpine AS builder
+FROM golang:1.27-alpine AS builder
 
 RUN apk add --no-cache git nodejs npm
 
@@ -20,7 +20,7 @@ RUN go install github.com/a-h/templ/cmd/templ@latest && \
     npx @tailwindcss/cli -i static/css/input.css -o static/css/output.css --minify && \
     CGO_ENABLED=0 go build -o server ./cmd/server
 
-FROM alpine:3.21
+FROM alpine:3.25
 
 RUN apk add --no-cache ca-certificates tzdata
 

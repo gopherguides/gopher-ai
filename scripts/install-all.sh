@@ -253,6 +253,14 @@ install_agy() {
     echo ""
 }
 
+run_gemini() {
+    if command -v python3 >/dev/null 2>&1; then
+        python3 "$ROOT_DIR/scripts/run-with-timeout.py" "${GOPHER_AI_GEMINI_TIMEOUT:-120}" gemini "$@"
+    else
+        gemini "$@"
+    fi
+}
+
 install_gemini() {
     echo "=== Gemini CLI ==="
 
@@ -285,14 +293,14 @@ install_gemini() {
         # `gemini extensions install` refuses to run when an extension of the
         # same name is already installed. Uninstall first so updates work.
         # The uninstall failing (e.g. extension wasn't installed before) is fine.
-        gemini extensions uninstall "$ext_name" >/dev/null 2>&1 || true
+        run_gemini extensions uninstall "$ext_name" </dev/null >/dev/null 2>&1 || true
 
         echo "  Installing extension: $ext_name"
         # --consent skips the interactive trust prompt per extension. Capture
         # per-extension stdout/stderr to mktemp files so unrelated agent-load
         # errors (Gemini eagerly loads every installed extension on each install
         # command) don't flood the log unless this install actually fails.
-        if gemini extensions install "$ext_dir" --consent >"$out_file" 2>"$err_file"; then
+        if run_gemini extensions install "$ext_dir" --consent </dev/null >"$out_file" 2>"$err_file"; then
             installed=$((installed + 1))
         else
             echo "  Warning: failed to install $ext_name"

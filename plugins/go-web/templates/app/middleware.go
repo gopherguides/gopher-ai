@@ -6,8 +6,8 @@ import (
     "{{PROJECT_NAME}}/internal/config"
     "{{PROJECT_NAME}}/internal/ctxkeys"
 
-    "github.com/labstack/echo/v4"
-    "github.com/labstack/echo/v4/middleware"
+    "github.com/labstack/echo/v5"
+    "github.com/labstack/echo/v5/middleware"
 )
 
 func Setup(e *echo.Echo, cfg *config.Config) {
@@ -32,7 +32,7 @@ func Setup(e *echo.Echo, cfg *config.Config) {
 
 func SiteConfigMiddleware(site config.SiteConfig) echo.MiddlewareFunc {
     return func(next echo.HandlerFunc) echo.HandlerFunc {
-        return func(c echo.Context) error {
+        return func(c *echo.Context) error {
             ctx := context.WithValue(c.Request().Context(), ctxkeys.SiteConfig, site)
             c.SetRequest(c.Request().WithContext(ctx))
             return next(c)

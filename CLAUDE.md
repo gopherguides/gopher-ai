@@ -154,20 +154,8 @@ Skill and command bodies enter the context window when invoked and stay there fo
 
 **Model and effort tiering:**
 
-Every command and skill inherits the session model and effort unless its frontmatter says otherwise, so an Opus session runs `/cancel-loop` at Opus rates. Use rolling aliases (`haiku`, `sonnet`, `fable`, `inherit`) — never a dated model ID, which goes stale on every model release. When a command and a same-named skill both exist, the skill wins the collision and supplies the invocation metadata, so measure and set both surfaces or the apparent override may do nothing.
+Every command and skill inherits the session model and effort unless its frontmatter says otherwise. Only `clear-cache`, `create-worktree`, and `gopher-ai-refresh` override that, with `model: haiku` and `effort: low`, because they are mechanical and non-destructive. Leave everything else inherited, including reviews, implementation, and anything that deletes work.
 
-The checked-in calibration suite and [issue 427 results](docs/model-effort-calibration-results-427.md) establish the current tiers:
-
-| Tier | Surfaces | Measured reason |
-|---|---|---|
-| `model: haiku` + `effort: low` | `clear-cache`, `create-worktree`, `gopher-ai-refresh` | Fresh and warm tasks passed with no incorrect mutations; the model switch reduced cost enough to pay for the new cache prefix. |
-| `model: sonnet` | `quality-review-prompt`, `spec-review-prompt` | Both review agents passed fresh and warm judgment cases with lower latency and cost than the inherited model. |
-| Inherit both | Cancellation, bounded reports and fixes (`standup`, `changelog`, `weekly-summary`, `validate-skills`, `commit`), exploration and implementation, Tailwind workflows, worktree removal/pruning, diagnosis, code design, and multi-step workflows | Effort-only overrides cost more as a group after warm-session cache loss. Haiku cancellation, exploration, cleanup, and Tailwind candidates failed at least one held-out task. |
-
-Destructive operations inherit. Haiku removal failed a warm dirty-worktree run in repeat measurement, while Haiku pruning failed an eligible-cleanup run after exercising issue state, merge state, worktree removal, and branch cleanup. A future model alias change must earn an exception again.
-
-Overrides are not free. Switching models mid-session forfeits the prompt cache built for the previous model, and changing `effort:` can break the cached prefix too. Across the measured effort-only surfaces, warm low-effort runs averaged 40% more cost even when they lowered latency, so do not optimize from model-tier intuition alone.
-
-Before adding or changing an override, add representative held-out coverage to `evals/model-effort-calibration.json`, run `scripts/model-effort-calibration.py` in fresh and warm conditions, and require task success with zero incorrect mutations before comparing tool calls, latency, tokens, cache traffic, and cost. Script-level checks (`scripts/test-commands.sh`) establish packaging validity, not model quality.
+Use rolling aliases (`haiku`, `sonnet`, `fable`, `inherit`), never a dated model ID. Switching model or effort mid-session forfeits the prompt cache, so an override on anything longer than a one-step task usually costs more than it saves. When a command and a same-named skill both exist, the skill supplies the metadata, so set both.
 
 Do not add verification rituals ("double-check your work") or thoroughness boosters ("be maximally thorough") to prompts. Current models do this natively; the instructions just buy duplicate tool calls.

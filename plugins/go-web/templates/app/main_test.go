@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	"net"
 	"net/http"
 	"testing"
 	"time"
@@ -26,7 +27,7 @@ func newStubServer(startErr error) *stubServer {
 	}
 }
 
-func (s *stubServer) Start(string) error {
+func (s *stubServer) Serve(net.Listener) error {
 	close(s.started)
 	if s.startErr != nil {
 		return s.startErr
@@ -58,7 +59,7 @@ func TestServeGracefulShutdown(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	result := make(chan error, 1)
 	go func() {
-		result <- serve(ctx, srv, time.Second)
+		result <- serve(ctx, srv, nil, time.Second)
 	}()
 
 	<-srv.started
@@ -73,7 +74,7 @@ func TestServeFailure(t *testing.T) {
 	wantErr := errors.New("listener failed")
 	srv := newStubServer(wantErr)
 
-	err := serve(context.Background(), srv, time.Second)
+	err := serve(context.Background(), srv, nil, time.Second)
 
 	if !errors.Is(err, wantErr) {
 		t.Fatalf("serve error = %v, want %v", err, wantErr)
@@ -89,7 +90,7 @@ func TestServeShutdownTimeout(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	result := make(chan error, 1)
 	go func() {
-		result <- serve(ctx, srv, time.Millisecond)
+		result <- serve(ctx, srv, nil, time.Millisecond)
 	}()
 
 	<-srv.started
@@ -109,7 +110,7 @@ func TestServeShutdownTimeout(t *testing.T) {
 func TestServeExpectedServerClosed(t *testing.T) {
 	srv := newStubServer(http.ErrServerClosed)
 
-	if err := serve(context.Background(), srv, time.Second); err != nil {
+	if err := serve(context.Background(), srv, nil, time.Second); err != nil {
 		t.Fatalf("serve returned an error: %v", err)
 	}
 }

@@ -86,7 +86,7 @@ Only after the server is running, run `ollama list` and build model choices from
 installed local models. Default to the first installed model whose name contains
 `code` or `coder` (case-insensitive), otherwise the first installed model. If no
 Ollama models are installed, ask whether to pull an example model such as
-`qwen3-coder`, `qwen2.5-coder`, or `deepseek-coder-v2`, choose a custom model,
+`qwen3-coder`, `qwen3.8`, or `devstral-small-2`, choose a custom model,
 skip Ollama, or abort.
 
 If the user specifies a custom OpenAI model, store it as `OPENAI_MODEL`; otherwise leave `OPENAI_MODEL` unset or empty.

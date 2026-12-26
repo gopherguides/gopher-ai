@@ -70,8 +70,8 @@ return view('page', ['title' => 'My Page']);
 
 ```go
 // Go handler (after) - does NOT pass meta
-func (h *Handler) Page(c echo.Context) error {
-    return pages.Page().Render(c.Request().Context(), c.Response().Writer)
+func (h *Handler) Page(c *echo.Context) error {
+    return pages.Page().Render(c.Request().Context(), c.Response())
 }
 ```
 

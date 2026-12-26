@@ -266,7 +266,7 @@ Conversion supports Express and Fastify, Django, Flask, and FastAPI, Laravel
 and other PHP projects, Next.js and React, and existing Go projects that should
 be extended rather than replaced.
 
-**The Stack:** Go + Echo v4, Templ, HTMX, Alpine.js, Tailwind CSS v4, sqlc, goose, Air
+**The Stack:** Go + Echo v5, Templ, HTMX, Alpine.js, Tailwind CSS v4, sqlc, goose, Air
 
 ### tailwind
 
@@ -430,7 +430,7 @@ Works with Claude Code, Codex, Cursor, and any LLM-powered coding assistant.
 **Platform-specific:**
 - Claude Code: Claude Code CLI
 - Codex: OpenAI Codex CLI (`npm install -g @openai/codex`)
-- Gemini: Google Gemini CLI (`npm install -g @google/gemini-cli`)
+- Gemini: Google Gemini CLI (`npm install -g @google/gemini-cli`) with a paid API key. Google moved personal accounts to Antigravity CLI in June 2026.
 - OpenCode: OpenCode v2 ([opencode.ai](https://opencode.ai))
 
 **Optional:**

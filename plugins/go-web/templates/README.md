@@ -52,7 +52,7 @@ writing the file — spaces break Make.
 | Template | Target |
 |----------|--------|
 | db/sqlc.postgres.yaml / db/sqlc.sqlite.yaml / db/sqlc.mysql.yaml | `sqlc/sqlc.yaml` |
-| db/queries-example.sql | `sqlc/queries/example.sql` (PostgreSQL `$1` params; adjust to `?` for SQLite/MySQL) |
+| db/queries-example.sql | `sqlc/queries/example.sql` (PostgreSQL syntax; for SQLite and MySQL use `?` and `CURRENT_TIMESTAMP`, and for MySQL make the insert `:execresult` without `RETURNING`) |
 | db/migration-initial.postgres.sql / .sqlite.sql / .mysql.sql | `internal/database/migrations/001_initial.sql` |
 | db/database.postgres.go / db/database.sqlite.go / db/database.mysql.go | `internal/database/database.go` |
 
@@ -111,9 +111,8 @@ writing the file — spaces break Make.
 
 | Template | Target |
 |----------|--------|
-| deploy/nixpacks.toml | `nixpacks.toml` (Nixpacks builds) |
 | deploy/railway.toml | `railway.toml` (Railway only) |
-| deploy/Dockerfile | `Dockerfile` (Dockerfile builds, required for Fly.io) |
+| deploy/Dockerfile | `Dockerfile` (all container builds) |
 | deploy/fly.toml | `fly.toml` (Fly.io only) |
 
 ### docs/

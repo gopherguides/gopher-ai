@@ -18,7 +18,7 @@ templ ItemLink(id string) {
 }
 
 // CORRECT: Echo named routes for type-safe URLs
-templ ItemLink(c echo.Context, id string) {
+templ ItemLink(c *echo.Context, id string) {
     <div hx-get={ c.Echo().Reverse("items-show", id) }>Load</div>
 }
 
@@ -49,7 +49,7 @@ templ ItemButton(item Item) {
 }
 
 // CORRECT: %q for CSRF tokens (Go-safe quoting, handles quotes/backslashes)
-templ Layout(c echo.Context, content templ.Component) {
+templ Layout(c *echo.Context, content templ.Component) {
     <body hx-headers={ fmt.Sprintf(`{"X-CSRF-Token": %q}`, CSRFToken(c)) }>
         @content
     </body>
@@ -91,7 +91,7 @@ templ JobRow(jobID string) {
 }
 
 // CORRECT: Query parameters appended to route
-templ Pagination(c echo.Context, saID string, limit, offset int) {
+templ Pagination(c *echo.Context, saID string, limit, offset int) {
     <button hx-get={ c.Echo().Reverse("transactions", saID) +
         fmt.Sprintf("?limit=%d&offset=%d", limit, offset) }>
         Next
@@ -152,7 +152,7 @@ Use templ `if` blocks inside element tags for conditional htmx behavior:
 
 ```go
 // Dual-mode form: create vs edit
-templ TaskForm(c echo.Context, task *Task) {
+templ TaskForm(c *echo.Context, task *Task) {
     <form
         if task != nil {
             hx-put={ fmt.Sprintf("/tasks/%d", task.ID) }
@@ -199,7 +199,7 @@ Extract the inner content as a separate component so the same templ renders both
 
 ```go
 // Full page (normal request)
-templ ProductDetail(c echo.Context, product Product) {
+templ ProductDetail(c *echo.Context, product Product) {
     @layouts.Main(c, product.Name) {
         <div id="product-detail">
             @ProductDetailContent(product)
