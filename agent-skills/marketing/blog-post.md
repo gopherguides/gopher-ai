@@ -165,10 +165,10 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
         with:
-          go-version: '1.26.7'
+          go-version: '1.27.5'
       - name: Install tools
         run: |
-          go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest
+          go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest
           go install honnef.co/go/tools/cmd/staticcheck@latest
       - name: Run audit
         run: bash .github/skills/scripts/audit.sh . --yes

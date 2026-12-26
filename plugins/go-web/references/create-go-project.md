@@ -38,7 +38,7 @@ Display usage information and ask for input:
 
 This command creates a production-ready Go web application with:
 
-- **Echo v4** - Fast, minimalist web framework
+- **Echo v5** - Fast, minimalist web framework
 - **Templ** - Type-safe HTML templates (compiles to Go)
 - **Tailwind CSS v4** - Utility-first CSS framework
 - **HTMX** - Server-driven interactivity via HTML attributes
@@ -205,7 +205,7 @@ Railway or Fly.io are better choices since they support persistent volumes.
 
 - **Railway**: Like Heroku but modern. Your app runs as a traditional server (same
   as local development). $5/month credit usually covers small projects for free.
-  Good choice for SQLite or if you want a traditional server setup. Uses Nixpacks by default.
+  Good choice for SQLite or if you want a traditional server setup.
 
 - **Fly.io**: Runs your app in multiple locations worldwide for faster access.
   More setup required (Docker helps) but great for global users. Works well with
@@ -226,18 +226,13 @@ After selecting a deployment platform that runs the app as a server (Railway, Fl
 
 | Build Method | When to Use |
 |--------------|-------------|
-| **Nixpacks** (recommended) | Simplest option — auto-detects Go, builds and runs with zero config. Used by Railway, Coolify, Dokploy, and other modern PaaS platforms. |
-| **Dockerfile** | Full control over build environment. Required for Fly.io. Use when you need custom system packages, multi-stage builds, or specific base images. |
+| **Dockerfile** (recommended) | Works on Railway, Fly.io, Coolify, Dokploy, and any container host. The template builds the CSS, generated code, and Go binary. |
 | **Plain binary** | No containerization — just `make build` and run the binary directly. Good for VPS/bare-metal deployments with systemd. |
 
 **Plain explanations for beginners:**
 
-- **Nixpacks**: Like a smart auto-builder. It looks at your code, figures out it's
-  Go, and builds it automatically. No configuration file needed for basic apps, but
-  you can add a `nixpacks.toml` for customization. Railway uses this by default.
-
 - **Dockerfile**: A recipe file that tells Docker exactly how to build your app.
-  More verbose but gives you complete control. Required for Fly.io deployments.
+  The generated file works as is, and the same build runs on every platform.
 
 - **Plain binary**: Skip containers entirely. Run `make build` to get a binary,
   copy it to your server, run it. Simplest for a single VPS with systemd.
@@ -293,7 +288,7 @@ this order (dependencies matter). `<db>` is the selected database: `postgres`, `
 | core/air.toml | .air.toml | |
 | core/golangci.yml | .golangci.yml | |
 | db/sqlc.`<db>`.yaml | sqlc/sqlc.yaml | |
-| db/queries-example.sql | sqlc/queries/example.sql | PostgreSQL `$1` params — adjust to `?` for SQLite/MySQL |
+| db/queries-example.sql | sqlc/queries/example.sql | PostgreSQL syntax — for SQLite and MySQL use `?` and `CURRENT_TIMESTAMP`; for MySQL make the insert `:execresult` without `RETURNING` |
 | db/migration-initial.`<db>`.sql | internal/database/migrations/001_initial.sql | |
 | db/database.`<db>`.go | internal/database/database.go | |
 | app/main.go | cmd/server/main.go | |
@@ -434,8 +429,7 @@ Based on the deployment platform and build method selected, load ONLY the matchi
 | Selection | Action |
 |---|---|
 | Vercel + Neon | Create `vercel.json`, `api/index.go`, and a `public/` directory |
-| Nixpacks (Railway, Coolify, Dokploy, self-hosted) | Read `<PLUGIN_ROOT>/references/deployment/nixpacks.md` |
-| Dockerfile (Fly.io, self-hosted, or user preference) | Read `<PLUGIN_ROOT>/references/deployment/dockerfile.md` |
+| Dockerfile (Railway, Fly.io, Coolify, Dokploy, self-hosted) | Read `<PLUGIN_ROOT>/references/deployment/dockerfile.md` |
 | Plain binary (self-hosted, no containers) | No additional files — the Makefile already covers `make dev`, `make build`, and `make run`; deploy the binary directly (systemd, supervisor, or a shell script) |
 
 ### Project Documentation

@@ -21,8 +21,8 @@ Loaded on demand by /go-web:create-go-project and /go-web:convert-to-go-project 
 
 **CRITICAL Clerk CDN Rules:**
 1. The publishable key MUST be a `data-clerk-publishable-key` attribute on the `<script>` tag — NOT in a `<meta>` tag
-2. Pin to major version `@clerk/clerk-js@5` — NEVER use `@latest`
-3. After loading, `Clerk` is a global object — call `Clerk.load()`, NOT `new Clerk()` or `new window.Clerk()`
+2. Load `@clerk/ui@1` before `@clerk/clerk-js@6`, and pin both to a major version — NEVER use `@latest`
+3. After loading, `Clerk` is a global object — call `Clerk.load({ ui: { ClerkUI: window.__internal_ClerkUICtor } })`, NOT `new Clerk()` or `new window.Clerk()`
 4. Always wrap initialization in `window.addEventListener('load', ...)` to ensure the SDK script has executed
 5. In templ, use `@templ.Raw()` to render the script tag since templ doesn't support dynamic attributes on `<script>` tags
 
@@ -83,7 +83,7 @@ Add Clerk auth middleware for protecting routes. This requires the Clerk SDK:
 
 **Add to go.mod:**
 ```go
-github.com/clerk/clerk-sdk-go/v2 v2.4.1
+github.com/clerk/clerk-sdk-go/v2 v2.12.0
 ```
 
 Then add the middleware from `templates/auth/clerk-middleware.go`.

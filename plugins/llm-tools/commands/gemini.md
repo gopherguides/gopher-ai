@@ -52,9 +52,9 @@ If not found, inform the user:
 > ```bash
 > npm install -g @google/gemini-cli
 > ```
-> Then authenticate: `gemini` (will prompt for Google login) or set `GEMINI_API_KEY`
+> Then set `GEMINI_API_KEY` to a paid API key. Google ended personal-account sign-in for Gemini CLI in June 2026; without a paid key, use `/llm-tools:agy` instead.
 
-Then ask if they want to proceed after installation or use a different LLM (`/codex` or `/ollama`).
+Then ask if they want to proceed after installation or use a different LLM (`/llm-tools:agy`, `/codex`, or `/ollama`).
 
 ## 2. Select Model
 

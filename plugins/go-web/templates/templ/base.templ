@@ -1,6 +1,11 @@
 package layouts
 
-import "{{PROJECT_NAME}}/internal/meta"
+import (
+    "strconv"
+    "time"
+
+    "{{PROJECT_NAME}}/internal/meta"
+)
 
 templ Base(m meta.PageMeta) {
     <!DOCTYPE html>
@@ -10,7 +15,7 @@ templ Base(m meta.PageMeta) {
             <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
             @MetaTags(m)
             <link rel="stylesheet" href="/static/css/output.css"/>
-            <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+            <script src="https://unpkg.com/htmx.org@2.0.11"></script>
         </head>
         <body class="bg-background text-foreground min-h-screen">
             <header class="border-b border-border">
@@ -26,7 +31,7 @@ templ Base(m meta.PageMeta) {
             </main>
             <footer class="border-t border-border mt-auto">
                 <div class="max-w-7xl mx-auto px-4 py-4 text-center text-muted-foreground">
-                    <p>&copy; 2025 { meta.SiteNameFromCtx(ctx) }. All rights reserved.</p>
+                    <p>&copy; { strconv.Itoa(time.Now().Year()) } { meta.SiteNameFromCtx(ctx) }. All rights reserved.</p>
                 </div>
             </footer>
         </body>

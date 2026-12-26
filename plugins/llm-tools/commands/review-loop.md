@@ -77,7 +77,7 @@ Use a **single `AskUserQuestion` call** with two questions.
   recommending the first model whose name contains `code` or `coder`
   (case-insensitive), otherwise the first installed model. If no models are
   installed, offer Custom plus example pull suggestions such as `qwen3-coder`,
-  `qwen2.5-coder`, or `deepseek-coder-v2`.
+  `qwen3.8`, or `devstral-small-2`.
 - **fable:** skip Q2 entirely — the review subagent inherits the session's Claude model
 
 ### 4c. Auto-Detect Base Branch & Conditional Follow-Up

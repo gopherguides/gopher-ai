@@ -285,14 +285,14 @@ install_gemini() {
         # `gemini extensions install` refuses to run when an extension of the
         # same name is already installed. Uninstall first so updates work.
         # The uninstall failing (e.g. extension wasn't installed before) is fine.
-        gemini extensions uninstall "$ext_name" >/dev/null 2>&1 || true
+        python3 "$ROOT_DIR/scripts/run-with-timeout.py" 120 gemini extensions uninstall "$ext_name" </dev/null >/dev/null 2>&1 || true
 
         echo "  Installing extension: $ext_name"
         # --consent skips the interactive trust prompt per extension. Capture
         # per-extension stdout/stderr to mktemp files so unrelated agent-load
         # errors (Gemini eagerly loads every installed extension on each install
         # command) don't flood the log unless this install actually fails.
-        if gemini extensions install "$ext_dir" --consent >"$out_file" 2>"$err_file"; then
+        if python3 "$ROOT_DIR/scripts/run-with-timeout.py" 120 gemini extensions install "$ext_dir" --consent </dev/null >"$out_file" 2>"$err_file"; then
             installed=$((installed + 1))
         else
             echo "  Warning: failed to install $ext_name"

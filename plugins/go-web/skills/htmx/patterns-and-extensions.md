@@ -30,7 +30,7 @@ CDN versions in these examples are point-in-time; check the latest release on np
 ```go
 if c.Request().Header.Get("HX-Request") == "true" {
     c.Response().Header().Set("HX-Retarget", "#error-container")
-    return views.ErrorAlert(message).Render(c.Request().Context(), c.Response().Writer)
+    return views.ErrorAlert(message).Render(c.Request().Context(), c.Response())
 }
 ```
 
@@ -397,7 +397,7 @@ htmx.trigger(document.getElementById('search'), 'keyup');
 ## CSRF Protection Pattern (Go + Templ)
 
 ```go
-templ Layout(c echo.Context, content templ.Component) {
+templ Layout(c *echo.Context, content templ.Component) {
     <html>
     <body hx-headers={ fmt.Sprintf(`{"X-CSRF-Token": %q}`, CSRFToken(c)) }>
         @content

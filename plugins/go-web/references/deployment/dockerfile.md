@@ -1,4 +1,4 @@
-# Dockerfile Deployment (Fly.io, self-hosted, or user preference)
+# Dockerfile Deployment (Railway, Fly.io, Coolify, Dokploy, self-hosted)
 
 ## Plugin Resource Contract
 
@@ -12,10 +12,14 @@ Loaded on demand when the user selects the Dockerfile build method. Copy `<PLUGI
 If the project uses SQLite, the final stage needs the SQLite library and a volume for the database:
 
 ```dockerfile
-FROM alpine:3.21
+FROM alpine:3.25
 RUN apk add --no-cache ca-certificates tzdata sqlite
 # ... same COPY lines ...
 VOLUME /app/data
 ```
 
 **For Fly.io:** also copy `<PLUGIN_ROOT>/templates/deploy/fly.toml` to the project root as `fly.toml`, replacing `{{PROJECT_NAME}}` with the project name.
+
+**For Railway:** also copy `<PLUGIN_ROOT>/templates/deploy/railway.toml` to the project root as `railway.toml`.
+
+**For Dokploy or Coolify:** select the Dockerfile build type. With SQLite, mount a persistent volume at `/app/data` so the database survives deploys. `DATABASE_URL` defaults to `data/<project>.db`, which resolves inside that volume.

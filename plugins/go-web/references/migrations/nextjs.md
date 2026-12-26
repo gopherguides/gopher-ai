@@ -16,7 +16,7 @@ export default async function handler(req, res) {
 
 ```go
 // Go handler
-func (h *Handler) UserList(c echo.Context) error {
+func (h *Handler) UserList(c *echo.Context) error {
     users, err := h.db.Queries.ListUsers(c.Request().Context())
     if err != nil {
         return err

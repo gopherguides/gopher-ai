@@ -54,7 +54,7 @@ agy models
 # OpenAI Codex
 npm install -g @openai/codex
 
-# Google Gemini
+# Google Gemini (needs a paid API key; personal accounts use agy)
 npm install -g @google/gemini-cli
 
 # Ollama (local models)
