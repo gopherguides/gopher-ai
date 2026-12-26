@@ -198,7 +198,7 @@ install_claude() {
 
     if [[ -d "$marketplace_dir" ]]; then
         echo "  Updating marketplace repo..."
-        if ! git -C "$marketplace_dir" fetch origin 2>/dev/null ||
+        if ! git -C "$marketplace_dir" fetch origin +refs/heads/main:refs/remotes/origin/main 2>/dev/null ||
            ! git -C "$marketplace_dir" reset --hard origin/main 2>/dev/null; then
             echo "  Warning: could not update the Claude Code marketplace repo."
             echo ""

@@ -13,7 +13,7 @@ echo "Refreshing gopher-ai plugins..."
 # Step 1: Update marketplace repo (get latest plugin definitions)
 if [ -d "$MARKETPLACE_DIR" ]; then
     echo "- Pulling latest from marketplace repo..."
-    git -C "$MARKETPLACE_DIR" fetch origin
+    git -C "$MARKETPLACE_DIR" fetch origin +refs/heads/main:refs/remotes/origin/main
     git -C "$MARKETPLACE_DIR" reset --hard origin/main
 else
     echo "Marketplace not installed."

@@ -7,6 +7,7 @@ ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 MARKETPLACE="$ROOT_DIR/.claude-plugin/marketplace.json"
 ERRORS=0
+unset PLUGIN_ROOT PLUGIN_DATA CLAUDE_PLUGIN_ROOT CLAUDE_PLUGIN_DATA
 
 line_absence_status() {
   local checker="$1"
@@ -1751,7 +1752,7 @@ else
   echo "OK"
 fi
 
-echo -n "Plugin refresh retains superseded version roots... "
+echo -n "Plugin refresh updates a develop-only clone and retains superseded version roots... "
 REFRESH_HOME=$(mktemp -d)
 REFRESH_MARKETPLACE="$REFRESH_HOME/.claude/plugins/marketplaces/gopher-ai"
 REFRESH_REMOTE="$REFRESH_HOME/gopher-ai.git"
@@ -1771,7 +1772,9 @@ git -C "$REFRESH_MARKETPLACE" add .
 git -C "$REFRESH_MARKETPLACE" commit -qm "test: initialize refresh fixture"
 git init -q --bare "$REFRESH_REMOTE"
 git -C "$REFRESH_MARKETPLACE" remote add origin "$REFRESH_REMOTE"
-git -C "$REFRESH_MARKETPLACE" push -q -u origin main
+git -C "$REFRESH_MARKETPLACE" push -q -u origin main main:develop
+git -C "$REFRESH_MARKETPLACE" config remote.origin.fetch '+refs/heads/develop:refs/remotes/origin/develop'
+git -C "$REFRESH_MARKETPLACE" update-ref -d refs/remotes/origin/main
 if ! HOME="$REFRESH_HOME" bash "$ROOT_DIR/scripts/refresh-plugins.sh" \
   >/tmp/gopher-ai-refresh-retention.log 2>&1; then
   echo "FAIL (refresh exited non-zero)"
