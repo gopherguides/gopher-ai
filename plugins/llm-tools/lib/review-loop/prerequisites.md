@@ -43,10 +43,4 @@ echo "========================="
 
 After the user says they've fixed it, re-run Step 2 detection.
 
-**Abort** → clean up and stop:
-
-```bash
-"${CLAUDE_PLUGIN_ROOT}/scripts/cleanup-loop.sh" "review-loop"
-```
-
-Output `<done>REVIEW_CLEAN</done>`.
+**Abort** → stop and report that no review ran.

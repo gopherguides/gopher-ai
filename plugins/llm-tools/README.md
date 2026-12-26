@@ -29,7 +29,6 @@ paths as explicit qualified skills.
 | Gemini image generation | `/llm-tools:gemini-image <prompt>` | `$llm-tools:gemini-image <prompt>` |
 | Claude-to-Codex delegation | `/llm-tools:codex <prompt>` | Intentionally unsupported; the active assistant is already Codex |
 | Multi-provider comparison | `/llm-tools:llm-compare <prompt>` | Intentionally unsupported |
-| Format conversion | `/llm-tools:convert <from> <to>` | Intentionally unsupported as a dedicated skill |
 | Persistent review loop | `/llm-tools:review-loop [options]` | Intentionally unsupported |
 
 `$llm-tools:agy`, `$llm-tools:gemini`, and `$llm-tools:ollama` are explicit-only. They are never

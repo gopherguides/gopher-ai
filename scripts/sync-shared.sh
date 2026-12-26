@@ -1,9 +1,8 @@
 #!/bin/bash
-# Sync shared files to all plugins that use loop functionality
+# Sync shared files to the plugins that use loop functionality
 # Run this after modifying anything in shared/
 #
-# Note: Only go-workflow has hooks (it owns persistent loop management).
-# Other plugins get scripts, lib, and commands for loop support.
+# Note: go-workflow owns persistent loop management and is the only loop plugin.
 
 set -euo pipefail
 
@@ -14,7 +13,7 @@ SHARED_DIR="$ROOT_DIR/shared"
 PLUGINS_DIR="$ROOT_DIR/plugins"
 
 # Plugins that use the shared loop infrastructure
-LOOP_PLUGINS=("go-workflow" "go-web" "go-dev" "tailwind" "llm-tools")
+LOOP_PLUGINS=("go-workflow")
 
 # Only go-workflow has the stop hook (owns persistent loop management)
 HOOK_PLUGIN="go-workflow"
@@ -68,12 +67,10 @@ done
 
 echo "Sync complete!"
 echo ""
-echo "Files synced from shared/ to all loop plugins:"
+echo "Files synced from shared/ to go-workflow:"
 echo "  - scripts/setup-loop.sh"
 echo "  - scripts/cleanup-loop.sh"
 echo "  - scripts/e2e-browser.sh"
 echo "  - lib/loop-state.sh"
 echo "  - commands/cancel-loop.md"
-echo ""
-echo "Files synced only to go-workflow:"
 echo "  - hooks/stop-hook.sh (owns persistent loop management)"

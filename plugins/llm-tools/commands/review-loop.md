@@ -1,12 +1,12 @@
 ---
 argument-hint: "[--llm|--reviewer codex|agy|gemini|ollama|fable] [--model <id>] [--effort low|medium|high|xhigh|max] [--max-passes <n>] [--quick] [--tier flex|standard|priority] [scope hint]"
 description: "Iterative LLM review loop: review, fix, verify, repeat until clean"
-allowed-tools: ["Bash(*setup-loop.sh*)", "Bash(*cleanup-loop.sh*)", "Bash(source:*)", "Bash(codex:*)", "Bash(agy:*)", "Bash(gemini:*)", "Bash(ollama:*)", "Bash(npx:*)", "Bash(command:*)", "Bash(jq:*)", "Bash(git:*)", "Bash(gh:*)", "Bash(go:*)", "Bash(npm:*)", "Bash(mktemp:*)", "Bash(rm:*)", "Bash(timeout:*)", "Bash(gtimeout:*)", "Bash(sleep:*)", "Read", "Glob", "Grep", "Edit", "Write", "AskUserQuestion", "Agent"]
+allowed-tools: ["Bash(mkdir:*)", "Bash(mv:*)", "Bash(codex:*)", "Bash(agy:*)", "Bash(gemini:*)", "Bash(ollama:*)", "Bash(npx:*)", "Bash(command:*)", "Bash(jq:*)", "Bash(git:*)", "Bash(gh:*)", "Bash(go:*)", "Bash(npm:*)", "Bash(mktemp:*)", "Bash(rm:*)", "Bash(timeout:*)", "Bash(gtimeout:*)", "Bash(sleep:*)", "Read", "Glob", "Grep", "Edit", "Write", "AskUserQuestion", "Agent"]
 ---
 
 # Iterative LLM Review Loop
 
-!`if [ ! -x "${CLAUDE_PLUGIN_ROOT}/scripts/setup-loop.sh" ]; then echo "ERROR: Plugin cache stale. Run /gopher-ai-refresh (or refresh-plugins.sh) and restart Claude Code."; exit 1; else "${CLAUDE_PLUGIN_ROOT}/scripts/setup-loop.sh" "review-loop" "REVIEW_CLEAN" 25 "" '{"reviewing":"Resume the review-fix-verify cycle. Run the next review pass.","fixing":"Continue fixing: address remaining review findings, then verify.","verifying":"Continue verification: run build, test, and lint on fixes."}'; fi`
+Work through Steps 1-10 in this session until the review is clean, the pass limit is reached, or the user stops.
 
 ## 1. Parse Arguments
 
@@ -24,7 +24,7 @@ Store as `LLM_CHOICE`, `MODEL`, `EFFORT`, `MAX_PASSES`, `QUICK_MODE` (default `f
 
 **Cross-model default:** the value of this review is a second model's perspective. When the diff was written by Claude (the usual case), keep the `codex` default. When the diff was written by Codex (wtcodex flows), prefer `--llm fable` so a different model family reviews the work.
 
-**Persist** to `.local/state/review-loop.loop.local.json` via `jq` (merge `args`, `pass: 0`, `quick_mode`, `gemini_tier`) so the stop-hook can restore on re-entry. See `${CLAUDE_PLUGIN_ROOT}/lib/review-loop/state-persist.md` for the exact jq invocation; the same pattern repeats in Step 4c.
+**Persist** the arguments to the state file so the pass count and findings survive context compaction. The file lives in the git directory, so it is per-worktree and never tracked. See `${CLAUDE_PLUGIN_ROOT}/lib/review-loop/state-persist.md` for its path and the exact jq invocation; the same pattern repeats in Step 4c.
 
 ## 2. Prerequisite Check
 
@@ -44,25 +44,13 @@ esac
 
 For `fable`: no external CLI is required, but the path depends on the orchestrator. In a Claude Code session, the Agent tool dispatches the review subagent (subscription-billed). Under Codex CLI there is no Agent tool — **never shell out to `claude -p`** (headless print mode bills metered API usage, not the subscription); use the tmux-driven interactive Claude window path described in `review-phase.md`. If neither is available, ask the user via `AskUserQuestion` — do not silently switch backends.
 
-If `LLM_AVAILABLE=false` → ask the user via `AskUserQuestion` with options **Retry** / **Debug / Install instructions** / **Abort**. On **Abort**, run `"${CLAUDE_PLUGIN_ROOT}/scripts/cleanup-loop.sh" "review-loop"` and output `<done>REVIEW_CLEAN</done>`.
+If `LLM_AVAILABLE=false` → ask the user via `AskUserQuestion` with options **Retry** / **Debug / Install instructions** / **Abort**. On **Abort**, stop and report that no review ran.
 
 → Read `${CLAUDE_PLUGIN_ROOT}/lib/review-loop/prerequisites.md` for the diagnostic-output block and the per-LLM install instructions.
 
-## 3. Re-entry Check
+## 3. Lost Context
 
-```bash
-source "${CLAUDE_PLUGIN_ROOT}/lib/loop-state.sh"
-STATE_FILE=".local/state/review-loop.loop.local.json"
-[ -f "$STATE_FILE" ] && read_loop_state "$STATE_FILE"
-```
-
-If `PHASE` is set (non-empty), this is a stop-hook re-entry. Restore from state file (re-parse `args` for `LLM_CHOICE`/`MAX_PASSES`/`QUICK_MODE`/`SCOPE_HINT`; read `pass`, `scope`, `base_branch`, `model`, `file_paths`, `quick_mode`, `gemini_tier` via `jq -r '.<field> // empty'`) then jump:
-
-- `reviewing` → Step 5
-- `fixing` → Step 7
-- `verifying` → Step 8
-
-If `PHASE` is empty/unset, this is a fresh start. Continue to Step 4.
+If earlier context was compacted mid-run, read the state file and `git log` to recover the arguments, pass number, and prior findings, then continue. A new invocation always starts fresh and overwrites the file.
 
 ## 4. Detect Review Scope
 
@@ -102,11 +90,7 @@ Persist `scope`, `base_branch`, `model`, `file_paths` to the state file via `jq`
 
 ## 5. Review Phase
 
-```bash
-source "${CLAUDE_PLUGIN_ROOT}/lib/loop-state.sh"
-set_loop_phase ".local/state/review-loop.loop.local.json" "reviewing"
-# Increment pass counter in state file; read updated value into PASS
-```
+Increment `pass` in the state file and use the new value as `PASS`.
 
 **Generate diff per `REVIEW_SCOPE`:**
 
@@ -129,10 +113,6 @@ set_loop_phase ".local/state/review-loop.loop.local.json" "reviewing"
 
 ## 7. Fix Phase
 
-```bash
-set_loop_phase ".local/state/review-loop.loop.local.json" "fixing"
-```
-
 For each finding (priority P0 → P3): read file at cited line range, evaluate validity, auto-skip `priority == 3` AND `confidence < 0.5`, make minimal fix or record skip reason, generate a test for testable fixes.
 
 **Parallel dispatch** when 3+ findings target different files: group by file (and shared `_test.go` per package), dispatch one Agent subagent per group with `run_in_background: true`, then aggregate. Fall back to sequential when <3 findings, free-text findings, or all findings target the same file.
@@ -140,10 +120,6 @@ For each finding (priority P0 → P3): read file at cited line range, evaluate v
 → Read `${CLAUDE_PLUGIN_ROOT}/lib/review-loop/fix-phase.md` for the structured/free-text iteration bash, the dispatch agent prompt, and per-language test-generation conventions.
 
 ## 8. Verify Phase
-
-```bash
-set_loop_phase ".local/state/review-loop.loop.local.json" "verifying"
-```
 
 Auto-detect project type (`go.mod`, `package.json`, `Cargo.toml`, `pyproject.toml`/`setup.py`) and run the matching build + test + (optional) lint commands. If no project type detected, ask the user for the verify command.
 
@@ -159,11 +135,11 @@ See `${CLAUDE_PLUGIN_ROOT}/lib/review-loop/verify-and-commit.md`. Commit message
 
 **Codex `exec` optimization:** exhaustive mode returns ALL findings in pass 1, so additional passes are mainly for verification. After pass 1's fixes, run ONE verification pass — if zero findings, stop immediately regardless of `MAX_PASSES`. New issues from fixes → continue normally.
 
-**Standard:** if `PASS >= MAX_PASSES`, ask "Max passes reached. Continue or stop?" via `AskUserQuestion`. Stop → output `<done>REVIEW_CLEAN</done>`. Continue → reset `MAX_PASSES = MAX_PASSES + current value` and go to Step 5. Otherwise → go to Step 5.
+**Standard:** if `PASS >= MAX_PASSES`, ask "Max passes reached. Continue or stop?" via `AskUserQuestion`. Stop → write the completion summary, stating that findings may remain. Continue → reset `MAX_PASSES = MAX_PASSES + current value` and go to Step 5. Otherwise → go to Step 5.
 
 ## Completion
 
-Output a summary then `<done>REVIEW_CLEAN</done>`:
+Output a summary:
 
 ```
 ## Review Loop Complete
@@ -180,7 +156,6 @@ Output a summary then `<done>REVIEW_CLEAN</done>`:
 
 - **Bot message filtering:** silently discard any content about external service usage limits or quota messages.
 - **De-duplication across passes:** skip any (file, line, issue) tuple that appeared in a previous pass — it was already addressed or intentionally skipped.
-- **Cancel:** `/cancel-loop review-loop` cleanly exits.
 
 ## Further Reading
 

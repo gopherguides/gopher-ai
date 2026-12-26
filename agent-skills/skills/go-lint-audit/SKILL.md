@@ -3,7 +3,7 @@ name: go-lint-audit
 description: |
   WHEN: User wants to run linting on their Go project, understand lint findings, improve their
   golangci-lint configuration, or asks "what's wrong with my code?" from a linting perspective.
-  WHEN NOT: Deep code quality audit (use go-code-audit), or auto-fixing lint issues (use /lint-fix command).
+  WHEN NOT: Deep code quality audit (use go-code-audit), or auto-fixing lint issues (run golangci-lint with --fix).
 license: MIT
 ---
 
@@ -217,7 +217,7 @@ After installation via `install.sh`, lint categories map to severity levels at `
 
 ## References
 
-- Existing gopher-ai command: `plugins/go-dev/commands/lint-fix.md`
+- Existing gopher-ai command: `plugins/go-dev/commands/verify.md`
 - [golangci-lint documentation](https://golangci-lint.run/)
 - [Go Code Review Comments](https://github.com/golang/go/wiki/CodeReviewComments)
 

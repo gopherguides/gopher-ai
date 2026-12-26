@@ -81,10 +81,10 @@ For PGO and execution-tracing walk-throughs — Read `examples.md`.
 
 ## Cross-References
 
-- → `go` skill (concurrency.md) for sync.Pool hot-path patterns and goroutine scheduling
-- → `go` skill (errors.md) for error-path performance considerations
-- → `go` skill (debugging.md) for diagnosing performance regressions
-- → `go` skill (testing.md) for benchmark test patterns
+- → `go` skill for goroutine ownership and lifetime
+- → `go` skill for error-handling conventions
+- → `go` skill for debugging correctness bugs
+- → `go` skill for test conventions
 
 
 ---

@@ -1,7 +1,7 @@
 ---
 argument-hint: "[path] [--report|--fix|--verbose]"
 description: "Analyze and optimize Tailwind CSS output"
-allowed-tools: ["Bash(*setup-loop.sh*)", "Bash(node:*)", "Bash(grep:*)", "Bash(ls:*)", "Bash(fd:*)", "Bash(wc:*)", "Bash(gzip:*)", "Bash(comm:*)", "Bash(sed:*)", "Bash(time:*)", "Read", "Write", "Edit", "Glob", "Grep", "AskUserQuestion"]
+allowed-tools: ["Bash(node:*)", "Bash(grep:*)", "Bash(ls:*)", "Bash(fd:*)", "Bash(wc:*)", "Bash(gzip:*)", "Bash(comm:*)", "Bash(sed:*)", "Bash(time:*)", "Read", "Write", "Edit", "Glob", "Grep", "AskUserQuestion"]
 ---
 
 # Optimize Tailwind CSS
@@ -64,10 +64,6 @@ only the Tailwind entry associated with its containing integration. For any
 other file type, stop with a clear unsupported-target error.
 Retain the complete `<TEMPLATE_FILES>` set for every later analysis and fix;
 do not widen discovery to `.`.
-
-## Loop Initialization
-
-!`if [ ! -x "${CLAUDE_PLUGIN_ROOT}/scripts/setup-loop.sh" ]; then echo "ERROR: Plugin cache stale. Run /gopher-ai-refresh (or refresh-plugins.sh) and restart Claude Code."; exit 1; else "${CLAUDE_PLUGIN_ROOT}/scripts/setup-loop.sh" "tailwind-optimize" "COMPLETE"; fi`
 
 ## Step 1: Find CSS Files
 
@@ -355,7 +351,7 @@ under `<PROJECT_ROOT>`.
 
 ## Completion Criteria
 
-DO NOT output `<done>COMPLETE</done>` until ALL of these are TRUE:
+The work is complete when all of these are true:
 
 1. Bundle size measured wherever a local CLI or existing generated CSS made it safely available; every unavailable metric has a recorded limitation
 2. Source coverage analyzed for the complete target-scoped `<TEMPLATE_FILES>` set
@@ -367,8 +363,4 @@ DO NOT output `<done>COMPLETE</done>` until ALL of these are TRUE:
 8. If `--fix`: safe optimizations applied only to the selected target integration
 9. No missing build dependency was installed solely for analysis
 
-```
-<done>COMPLETE</done>
-```
-
-**Safety:** if 15+ iterations without success, document blockers and ask.
+If you cannot meet a criterion, report what blocks it instead of claiming completion.

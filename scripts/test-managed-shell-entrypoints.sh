@@ -29,10 +29,8 @@ reject_pattern() {
 
 echo "=== Managed Shell Entrypoint Tests ==="
 
-for gate in test-commands test-hooks test-ship-e2e-gate check-shared-sync; do
-  require_text "/bin/bash ./scripts/$gate.sh" "$ROOT_DIR/detent.yaml" \
-    "Detent gate must launch $gate through /bin/bash"
-done
+require_text "/bin/bash ./scripts/check-shared-sync.sh" "$ROOT_DIR/detent.yaml" \
+  "Detent gate must launch check-shared-sync through /bin/bash"
 
 require_text '/bin/bash "$PLANNER"' "$ROOT_DIR/scripts/test-review-plan.sh" \
   "review planner test must use an explicit interpreter"
@@ -133,9 +131,7 @@ require_text '/bin/bash "$ROOT_DIR/scripts/run-go-tests.sh"' \
 require_text 'Managed Darwin worker compiled Go tests' \
   "$ROOT_DIR/scripts/test-go-web-templates.sh" \
   "generated Go fixtures must recognize compile-only managed-worker validation"
-require_text '/bin/bash ../../../scripts/run-go-tests.sh ./...' "$ROOT_DIR/detent.yaml" \
-  "Detent demo tests must use the managed-worker runner"
-require_text 'go build -o "${TMPDIR:-/tmp}/gopher-ai-demo"' "$ROOT_DIR/detent.yaml" \
+require_text 'go build -o \"${TMPDIR:-/tmp}/gopher-ai-demo\"' "$ROOT_DIR/detent.yaml" \
   "Detent demo binaries must use the managed temporary directory with a portable fallback"
 reject_pattern '\$\("\$SCRIPT_DIR/cache-mutate\.sh"' \
   "$ROOT_DIR/plugins/gopher-guides/scripts/cache-api.sh" \

@@ -66,20 +66,6 @@ Proceed to analyze the current directory.
 
 Convert the project at `$SKILL_ARGS` (or current directory if `.`) to the Go stack.
 
-## Persistent Loop Protocol
-
-On Claude Code, initialize the persistent loop to ensure conversion completes fully.
-On Codex, skip loop initialization and complete the workflow in the current invocation.
-
-```bash
-if [ ! -x "<PLUGIN_ROOT>/scripts/setup-loop.sh" ]; then
-  echo "ERROR: Plugin cache stale. Run /gopher-ai-refresh (or refresh-plugins.sh) and restart the active agent."
-  exit 1
-else
-  "<PLUGIN_ROOT>/scripts/setup-loop.sh" "convert-to-go-project" "COMPLETE"
-fi
-```
-
 ## Step 1: Project Analysis
 
 Scan the target directory to detect existing technologies.
@@ -752,9 +738,7 @@ Which approach fits your needs?
 
 ## Completion Criteria
 
-On Claude Code, do not output `<done>COMPLETE</done>` until all of these conditions are true.
-On Codex, do not emit a completion marker; return the final summary only after all criteria are
-true.
+The work is complete when all of these are true:
 
 1. Go project structure is created alongside existing files
 2. All migrations are created from existing schema
@@ -765,14 +749,4 @@ true.
 7. `go test ./...` passes
 8. Server starts and responds to requests
 
-**On Claude Code, when all criteria are met, output exactly:**
-
-```
-<done>COMPLETE</done>
-```
-
-This signals the loop to exit. If you output this prematurely, the conversion will not be complete.
-
----
-
-**Safety note:** If you've iterated 15+ times without success, document what's blocking progress and ask the user for guidance.
+If you cannot meet a criterion, report what blocks it instead of claiming completion.

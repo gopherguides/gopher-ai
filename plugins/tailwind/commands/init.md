@@ -1,7 +1,7 @@
 ---
 argument-hint: "[project-path]"
 description: "Initialize Tailwind CSS v4 in an existing project"
-allowed-tools: ["Bash(*setup-loop.sh*)", "Bash(node:*)", "Bash(npm:*)", "Bash(pnpm:*)", "Bash(yarn:*)", "Bash(bun:*)", "Bash(ls:*)", "Bash(fd:*)", "Bash(grep:*)", "Read", "Write", "Edit", "Glob", "Grep", "AskUserQuestion"]
+allowed-tools: ["Bash(node:*)", "Bash(npm:*)", "Bash(pnpm:*)", "Bash(yarn:*)", "Bash(bun:*)", "Bash(ls:*)", "Bash(fd:*)", "Bash(grep:*)", "Read", "Write", "Edit", "Glob", "Grep", "AskUserQuestion"]
 ---
 
 # Initialize Tailwind CSS v4
@@ -44,10 +44,6 @@ read-only package-ownership search and owning lockfile update described under
 Package Manager Selection. Do not treat the package root as a broader
 application mutation scope, and do not inspect or change the invocation
 directory unless it is `<INIT_TARGET>` or the owning package root.
-
-## Loop Initialization
-
-!`if [ ! -x "${CLAUDE_PLUGIN_ROOT}/scripts/setup-loop.sh" ]; then echo "ERROR: Plugin cache stale. Run /gopher-ai-refresh (or refresh-plugins.sh) and restart Claude Code."; exit 1; else "${CLAUDE_PLUGIN_ROOT}/scripts/setup-loop.sh" "tailwind-init" "COMPLETE"; fi`
 
 ## Step 1: Validate Environment
 
@@ -387,8 +383,8 @@ Next steps:
 ## Completion Criteria
 
 Use only the completion criteria for the selected integration, together with
-the Target Scope criteria. DO NOT output `<done>COMPLETE</done>` until every
-applicable item is TRUE.
+the Target Scope criteria. The work is complete when every
+applicable item is true.
 
 ### CSS Entry Preservation Criteria
 
@@ -432,8 +428,4 @@ applicable item is TRUE.
 4. CSS entry file connected to the existing PostCSS pipeline
 5. Existing PostCSS-backed build succeeds with zero errors
 
-```
-<done>COMPLETE</done>
-```
-
-**Safety:** if 15+ iterations without success, document blockers and ask.
+If you cannot meet a criterion, report what blocks it instead of claiming completion.
