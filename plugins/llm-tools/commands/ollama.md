@@ -26,8 +26,8 @@ This command runs prompts through local models via Ollama. Your data stays on yo
 Model choice is based on what is installed locally. When running a prompt,
 first call `ollama list`, prefer the first installed model whose name contains
 `code` or `coder`, and fall back to the first installed model. If no models are
-installed, offer pull suggestions such as `qwen3-coder`, `qwen2.5-coder`, or
-`deepseek-coder-v2` as examples only.
+installed, offer pull suggestions such as `qwen3-coder`, `qwen3.8`, or
+`devstral-small-2` as examples only.
 
 **Privacy Note:** All processing happens locally. Your code never leaves your machine.
 
@@ -104,8 +104,8 @@ only:
 | Model | Best For |
 |-------|----------|
 | `qwen3-coder` | Agentic coding tasks and repository-scale context |
-| `qwen2.5-coder` | Code generation, reasoning, and repair |
-| `deepseek-coder-v2` | Code review and detailed analysis |
+| `qwen3.8` | Code generation, reasoning, and repair |
+| `devstral-small-2` | Code review and detailed analysis |
 
 **If the selected model is not downloaded:**
 

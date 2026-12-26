@@ -4,7 +4,7 @@ import (
     "{{PROJECT_NAME}}/internal/config"
     "{{PROJECT_NAME}}/internal/database"
 
-    "github.com/labstack/echo/v4"
+    "github.com/labstack/echo/v5"
 )
 
 type Handler struct {

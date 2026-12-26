@@ -33,8 +33,8 @@ app.use(morgan('dev'));
 
 ```go
 // Echo middleware
-e.Use(middleware.CORS())
-e.Use(middleware.Logger())
+e.Use(middleware.CORS("https://example.com"))
+e.Use(middleware.RequestLogger())
 e.Use(middleware.Recover())
 ```
 
@@ -50,7 +50,7 @@ exports.list = async (req, res) => {
 
 ```go
 // Go handler
-func (h *Handler) UserList(c echo.Context) error {
+func (h *Handler) UserList(c *echo.Context) error {
     ctx := c.Request().Context()
     users, err := h.db.Queries.ListUsers(ctx)
     if err != nil {
@@ -71,7 +71,7 @@ res.render('page', { title: 'My Page' });
 
 ```go
 // Go handler (after) - clean, no meta
-func (h *Handler) Page(c echo.Context) error {
-    return pages.Page().Render(c.Request().Context(), c.Response().Writer)
+func (h *Handler) Page(c *echo.Context) error {
+    return pages.Page().Render(c.Request().Context(), c.Response())
 }
 ```

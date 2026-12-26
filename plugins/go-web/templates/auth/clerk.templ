@@ -2,7 +2,8 @@ package clerk
 
 templ Script(publishableKey string) {
     if publishableKey != "" {
-        @templ.Raw("<script async crossorigin=\"anonymous\" data-clerk-publishable-key=\"" + publishableKey + "\" src=\"https://cdn.jsdelivr.net/npm/@clerk/clerk-js@5/dist/clerk.browser.js\" type=\"text/javascript\"></script>")
+        <script defer crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/@clerk/ui@1/dist/ui.browser.js" type="text/javascript"></script>
+        @templ.Raw("<script defer crossorigin=\"anonymous\" data-clerk-publishable-key=\"" + publishableKey + "\" src=\"https://cdn.jsdelivr.net/npm/@clerk/clerk-js@6/dist/clerk.browser.js\" type=\"text/javascript\"></script>")
     }
 }
 
@@ -10,7 +11,7 @@ templ SignIn(redirectURL string, signUpURL string) {
     <div id="sign-in" data-redirect-url={ redirectURL } data-sign-up-url={ signUpURL }></div>
     <script>
         window.addEventListener('load', async function () {
-            await Clerk.load();
+            await Clerk.load({ ui: { ClerkUI: window.__internal_ClerkUICtor } });
             const el = document.getElementById('sign-in');
             const redirectURL = el.dataset.redirectUrl;
             if (Clerk.user) {
@@ -29,7 +30,7 @@ templ SignUp(redirectURL string, signInURL string) {
     <div id="sign-up" data-redirect-url={ redirectURL } data-sign-in-url={ signInURL }></div>
     <script>
         window.addEventListener('load', async function () {
-            await Clerk.load();
+            await Clerk.load({ ui: { ClerkUI: window.__internal_ClerkUICtor } });
             const el = document.getElementById('sign-up');
             const redirectURL = el.dataset.redirectUrl;
             if (Clerk.user) {
@@ -48,7 +49,7 @@ templ UserButton() {
     <div id="user-button"></div>
     <script>
         window.addEventListener('load', async function () {
-            await Clerk.load();
+            await Clerk.load({ ui: { ClerkUI: window.__internal_ClerkUICtor } });
             if (Clerk.user) {
                 Clerk.mountUserButton(document.getElementById('user-button'));
             }
@@ -60,7 +61,7 @@ templ AuthRedirect(redirectURL string) {
     <div id="auth-redirect" data-redirect-url={ redirectURL }></div>
     <script>
         window.addEventListener('load', async function () {
-            await Clerk.load();
+            await Clerk.load({ ui: { ClerkUI: window.__internal_ClerkUICtor } });
             if (Clerk.user) {
                 const el = document.getElementById('auth-redirect');
                 window.location.href = el.dataset.redirectUrl;

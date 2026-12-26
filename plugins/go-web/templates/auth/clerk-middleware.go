@@ -10,7 +10,7 @@ func ClerkAuth(clerkSecretKey string) echo.MiddlewareFunc {
     clerk.SetKey(clerkSecretKey)
 
     return func(next echo.HandlerFunc) echo.HandlerFunc {
-        return func(c echo.Context) error {
+        return func(c *echo.Context) error {
             sessionToken := ""
 
             // Check cookie first (browser sessions)
@@ -51,7 +51,7 @@ func ClerkAuth(clerkSecretKey string) echo.MiddlewareFunc {
 // Must be used AFTER ClerkAuth middleware in the chain.
 func RequireClerkAuth() echo.MiddlewareFunc {
     return func(next echo.HandlerFunc) echo.HandlerFunc {
-        return func(c echo.Context) error {
+        return func(c *echo.Context) error {
             userID := c.Get("clerk_user_id")
             if userID == nil || userID == "" {
                 return c.Redirect(302, "/sign-in")

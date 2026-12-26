@@ -64,3 +64,4 @@ Check the `go` line in `go.mod` before using or removing any of these.
 | 1.24 | `for b.Loop()` replaces `b.N` loops. `t.Context()` is canceled before cleanup runs. |
 | 1.25 | `wg.Go(f)` replaces `Add`/`Done` pairs. `testing/synctest` is stable. |
 | 1.26 | `errors.AsType[T](err)` replaces declaring a target for `errors.As`. |
+| 1.27 | Methods can declare type parameters, but interface methods cannot. `uuid` and `encoding/json/v2` are in the standard library. The `goroutineleak` profile is stable. |

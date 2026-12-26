@@ -63,19 +63,19 @@ import (
     "{{PROJECT_NAME}}/internal/database/sqlc"
     "{{PROJECT_NAME}}/templates/pages/notes"
 
-    "github.com/labstack/echo/v4"
+    "github.com/labstack/echo/v5"
 )
 
-func (h *Handler) ListNotes(c echo.Context) error {
+func (h *Handler) ListNotes(c *echo.Context) error {
     ctx := c.Request().Context()
     notesList, err := h.db.Queries.ListNotes(ctx)
     if err != nil {
         return echo.NewHTTPError(http.StatusInternalServerError, "failed to list notes")
     }
-    return notes.List(notesList).Render(ctx, c.Response().Writer)
+    return notes.List(notesList).Render(ctx, c.Response())
 }
 
-func (h *Handler) ShowNote(c echo.Context) error {
+func (h *Handler) ShowNote(c *echo.Context) error {
     ctx := c.Request().Context()
     id, err := strconv.ParseInt(c.Param("id"), 10, 64)
     if err != nil {
@@ -86,14 +86,14 @@ func (h *Handler) ShowNote(c echo.Context) error {
     if err != nil {
         return echo.NewHTTPError(http.StatusNotFound, "note not found")
     }
-    return notes.Show(note).Render(ctx, c.Response().Writer)
+    return notes.Show(note).Render(ctx, c.Response())
 }
 
-func (h *Handler) NewNote(c echo.Context) error {
-    return notes.Form(nil).Render(c.Request().Context(), c.Response().Writer)
+func (h *Handler) NewNote(c *echo.Context) error {
+    return notes.Form(nil).Render(c.Request().Context(), c.Response())
 }
 
-func (h *Handler) CreateNote(c echo.Context) error {
+func (h *Handler) CreateNote(c *echo.Context) error {
     ctx := c.Request().Context()
     title := c.FormValue("title")
     content := c.FormValue("content")
@@ -113,7 +113,7 @@ func (h *Handler) CreateNote(c echo.Context) error {
     return c.Redirect(http.StatusSeeOther, "/notes/"+strconv.FormatInt(note.ID, 10))
 }
 
-func (h *Handler) EditNote(c echo.Context) error {
+func (h *Handler) EditNote(c *echo.Context) error {
     ctx := c.Request().Context()
     id, err := strconv.ParseInt(c.Param("id"), 10, 64)
     if err != nil {
@@ -124,10 +124,10 @@ func (h *Handler) EditNote(c echo.Context) error {
     if err != nil {
         return echo.NewHTTPError(http.StatusNotFound, "note not found")
     }
-    return notes.Form(&note).Render(ctx, c.Response().Writer)
+    return notes.Form(&note).Render(ctx, c.Response())
 }
 
-func (h *Handler) UpdateNote(c echo.Context) error {
+func (h *Handler) UpdateNote(c *echo.Context) error {
     ctx := c.Request().Context()
     id, err := strconv.ParseInt(c.Param("id"), 10, 64)
     if err != nil {
@@ -153,7 +153,7 @@ func (h *Handler) UpdateNote(c echo.Context) error {
     return c.Redirect(http.StatusSeeOther, "/notes/"+strconv.FormatInt(id, 10))
 }
 
-func (h *Handler) DeleteNote(c echo.Context) error {
+func (h *Handler) DeleteNote(c *echo.Context) error {
     ctx := c.Request().Context()
     id, err := strconv.ParseInt(c.Param("id"), 10, 64)
     if err != nil {
@@ -195,6 +195,8 @@ e.DELETE("/notes/:id", h.DeleteNote)
 package notes
 
 import (
+    "strconv"
+
     "{{PROJECT_NAME}}/internal/database/sqlc"
     "{{PROJECT_NAME}}/internal/meta"
     "{{PROJECT_NAME}}/templates/layouts"
@@ -375,7 +377,7 @@ import (
 
     "{{PROJECT_NAME}}/internal/testutil"
 
-    "github.com/labstack/echo/v4"
+    "github.com/labstack/echo/v5"
 )
 
 func TestListNotes(t *testing.T) {

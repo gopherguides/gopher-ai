@@ -9,7 +9,7 @@ explicit service-tier request.
 | Model ID | Best For | Known Issues |
 |----------|----------|--------------|
 | `gemini-3.1-flash-image` | Best all-around balance of quality, cost, and latency **(Recommended)** | Flex and Priority tiers are not supported |
-| `gemini-2.5-flash-image` | Legacy stable option for high-volume, low-latency work | Fixed 1K output; fewer aspect ratios |
+| `gemini-2.5-flash-image` | Legacy stable option for high-volume, low-latency work | Shuts down March 15, 2027; fixed 1K output; fewer aspect ratios |
 
 Default: `gemini-3.1-flash-image`
 

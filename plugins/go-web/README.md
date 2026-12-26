@@ -40,7 +40,7 @@ that should be extended rather than replaced.
 
 ## The Stack
 
-- **Go + Echo v4** - Web framework
+- **Go + Echo v5** - Web framework
 - **Templ** - Type-safe HTML templates
 - **HTMX** - Server-driven interactivity (AJAX, partial updates)
 - **Alpine.js** - Client-side state and reactivity

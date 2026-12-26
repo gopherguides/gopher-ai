@@ -5,13 +5,13 @@ import (
 
     "{{PROJECT_NAME}}/templates/pages"
 
-    "github.com/labstack/echo/v4"
+    "github.com/labstack/echo/v5"
 )
 
-func (h *Handler) Health(c echo.Context) error {
+func (h *Handler) Health(c *echo.Context) error {
     return c.JSON(http.StatusOK, map[string]string{"status": "ok"})
 }
 
-func (h *Handler) Home(c echo.Context) error {
-    return pages.Home().Render(c.Request().Context(), c.Response().Writer)
+func (h *Handler) Home(c *echo.Context) error {
+    return pages.Home().Render(c.Request().Context(), c.Response())
 }

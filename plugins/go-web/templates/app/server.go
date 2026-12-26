@@ -21,7 +21,7 @@ const (
 )
 
 type server interface {
-	Start(string) error
+	Serve(net.Listener) error
 	Shutdown(context.Context) error
 	Close() error
 }
@@ -33,10 +33,10 @@ func configureHTTPServer(srv *http.Server) {
 	srv.IdleTimeout = idleTimeout
 }
 
-func serve(ctx context.Context, srv server, timeout time.Duration) error {
+func serve(ctx context.Context, srv server, ln net.Listener, timeout time.Duration) error {
 	serveErr := make(chan error, 1)
 	go func() {
-		serveErr <- srv.Start("")
+		serveErr <- srv.Serve(ln)
 	}()
 
 	select {

@@ -37,7 +37,7 @@ HTMX and Alpine.js work well together when both are needed. Use HTMX for server 
 
 **Alpine-Morph Extension**: Preserves Alpine state across HTMX swaps:
 ```html
-<script src="https://unpkg.com/htmx.org/dist/ext/alpine-morph.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htmx-ext-alpine-morph@2.0.2"></script>
 <div hx-ext="alpine-morph" hx-swap="morph">...</div>
 ```
 

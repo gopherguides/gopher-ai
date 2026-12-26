@@ -9,7 +9,6 @@ linters:
     - ineffassign
     - staticcheck
     - unused
-
-issues:
-  exclude-dirs:
-    - internal/database/sqlc
+  exclusions:
+    paths:
+      - internal/database/sqlc

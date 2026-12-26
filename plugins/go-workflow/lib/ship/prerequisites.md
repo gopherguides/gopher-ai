@@ -72,7 +72,7 @@ When the backend remains unavailable, display relevant install guidance:
 Display:
 
 - **codex:** install the global `@openai/codex` package with npm, then run `codex login` for ChatGPT sign-in or API-key authentication
-- **gemini:** install the global `@google/gemini-cli` package with npm
+- **gemini:** install the global `@google/gemini-cli` package with npm and set a paid `GEMINI_API_KEY`
 - **ollama:** `brew install ollama && ollama serve`
 
 Then classify the decision:

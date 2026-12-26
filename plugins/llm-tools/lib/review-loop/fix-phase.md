@@ -16,7 +16,7 @@ different files:
    # For each pair of source files, check if they're in the same package
    dirname "file1.go" == dirname "file2.go"
    ```
-3. **Dispatch each file group** as an Agent subagent (sonnet) with this
+3. **Dispatch each file group** as an Agent subagent with this
    prompt:
    - "You are fixing review findings in `{FILE_PATH}`. Working directory:
      `{PROJECT_ROOT}`."

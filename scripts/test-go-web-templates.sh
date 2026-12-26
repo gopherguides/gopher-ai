@@ -17,7 +17,6 @@ CREATE_COMMAND_WORKFLOW_ROUTE='Read `${CLAUDE_PLUGIN_ROOT}/references/create-go-
 CREATE_SKILL_WORKFLOW_ROUTE='Read `<PLUGIN_ROOT>/references/create-go-project.md`'
 CREATE_NESTED_REFERENCES=(
   "$ROOT_DIR/plugins/go-web/references/clerk-integration.md"
-  "$ROOT_DIR/plugins/go-web/references/deployment/nixpacks.md"
   "$ROOT_DIR/plugins/go-web/references/deployment/dockerfile.md"
 )
 FIXTURE_ROOT=$(mktemp -d "${TMPDIR:-/tmp}/gopher-ai-go-web-XXXXXX")

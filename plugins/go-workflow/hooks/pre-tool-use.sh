@@ -87,7 +87,7 @@ check_tool_availability() {
       if echo "$cmd_text" | grep -q 'golangci-lint' && ! go_tool_available golangci-lint; then
         # Allow go install commands for the tool itself
         if ! echo "$cmd_text" | grep -qE 'go install.*golangci-lint'; then
-          emit_block "golangci-lint is not installed. Install with: go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest"
+          emit_block "golangci-lint is not installed. Install with: go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest"
         fi
       fi
       if echo "$cmd_text" | grep -q 'templ ' && ! go_tool_available templ; then

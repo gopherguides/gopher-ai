@@ -55,7 +55,7 @@ If `golangci-lint` is not installed:
 
 ```bash
 # Install
-go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest
+go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest
 ```
 
 ### 3. Categorize Findings
@@ -113,7 +113,18 @@ _ = os.Remove(tempFile) //nolint:errcheck // best-effort cleanup
 Suggest `.golangci.yml` improvements:
 
 ```yaml
-# Recommended golangci-lint configuration
+# Recommended golangci-lint v2 configuration
+version: "2"
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/yourorg
+
 linters:
   enable:
     # Bug detection
@@ -124,8 +135,6 @@ linters:
     - errcheck
     - errorlint
     # Style
-    - gofmt
-    - goimports
     - misspell
     # Complexity
     - cyclop
@@ -137,23 +146,16 @@ linters:
     # Performance
     - prealloc
     - bodyclose
-
-linters-settings:
-  cyclop:
-    max-complexity: 15
-  gocognit:
-    min-complexity: 20
-  funlen:
-    lines: 80
-    statements: 50
-  goimports:
-    local-prefixes: github.com/yourorg
-  errcheck:
-    check-type-assertions: true
-    check-blank: true
+  settings:
+    cyclop:
+      max-complexity: 15
+    gocognit:
+      min-complexity: 20
+    errcheck:
+      check-type-assertions: true
+      check-blank: true
 
 issues:
-  exclude-use-default: false
   max-issues-per-linter: 0
   max-same-issues: 0
 
