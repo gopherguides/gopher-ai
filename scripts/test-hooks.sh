@@ -32,6 +32,7 @@ run_commit_worktree_tests() (
   git -C "$ROOT_DIR" archive HEAD shared plugins scripts githooks | tar -x -C "$primary"
   cp "$ROOT_DIR/githooks/pre-commit" "$primary/githooks/pre-commit"
   cp "$ROOT_DIR/scripts/check-shared-sync.sh" "$primary/scripts/check-shared-sync.sh"
+  cp "$ROOT_DIR/scripts/sync-shared.sh" "$primary/scripts/sync-shared.sh"
   cp "$ROOT_DIR/scripts/legacy-skill-hashes.txt" "$primary/scripts/legacy-skill-hashes.txt"
   cp "$ROOT_DIR/plugins/go-workflow/hooks/legacy-skill-hashes.txt" \
     "$primary/plugins/go-workflow/hooks/legacy-skill-hashes.txt"
@@ -62,7 +63,7 @@ run_commit_worktree_tests() (
     [ "$before" = "$(git -C "$primary" diff HEAD --binary)" ] || return 1
     [ "sentinel" = "$(git -C "$primary" diff --cached --name-only)" ] || return 1
     [ -z "$(git -C "$linked" status --porcelain)" ] || return 1
-    for plugin in go-workflow go-web go-dev tailwind llm-tools; do
+    for plugin in go-workflow; do
       git -C "$linked" show "HEAD:plugins/$plugin/commands/cancel-loop.md" > "$fixture/committed"
       cmp "$linked/shared/commands/cancel-loop.md" "$fixture/committed" || return 1
     done
@@ -102,14 +103,10 @@ run_commit_worktree_tests() (
   }
   git -C "$linked" restore --staged --worktree \
     "$shared_path" \
-    plugins/go-workflow/commands/cancel-loop.md \
-    plugins/go-web/commands/cancel-loop.md \
-    plugins/go-dev/commands/cancel-loop.md \
-    plugins/tailwind/commands/cancel-loop.md \
-    plugins/llm-tools/commands/cancel-loop.md
+    plugins/go-workflow/commands/cancel-loop.md
 
   echo "  Installed hook validates staged shared file modes..."
-  shared_path="plugins/go-web/scripts/setup-loop.sh"
+  shared_path="plugins/go-workflow/scripts/setup-loop.sh"
   git -C "$linked" update-index --chmod=-x "$shared_path"
   if output=$(git -C "$linked" commit -qm "non-executable shared mirror" 2>&1); then
     echo "FAIL (hook accepted a staged shared mirror with a different file mode)"
@@ -122,17 +119,17 @@ run_commit_worktree_tests() (
   git -C "$linked" restore --staged --worktree "$shared_path"
 
   echo "  Installed hook validates indexed plugins absent from the worktree..."
-  shared_path="plugins/go-web/commands/cancel-loop.md"
+  shared_path="plugins/go-workflow/commands/cancel-loop.md"
   printf '\nindexed plugin content\n' >> "$linked/$shared_path"
   git -C "$linked" add "$shared_path"
-  hidden_plugin="$fixture/hidden-go-web"
-  mv "$linked/plugins/go-web" "$hidden_plugin"
+  hidden_plugin="$fixture/hidden-go-workflow"
+  mv "$linked/plugins/go-workflow" "$hidden_plugin"
   if output=$(git -C "$linked" commit -qm "hidden plugin directory" 2>&1); then
     echo "FAIL (hook skipped an indexed plugin absent from the worktree)"
-    mv "$hidden_plugin" "$linked/plugins/go-web"
+    mv "$hidden_plugin" "$linked/plugins/go-workflow"
     return 1
   fi
-  mv "$hidden_plugin" "$linked/plugins/go-web"
+  mv "$hidden_plugin" "$linked/plugins/go-workflow"
   printf '%s\n' "$output" | grep -F "differs from shared/commands/cancel-loop.md in the index" >/dev/null || {
     printf '%s\n' "$output"
     return 1
@@ -706,7 +703,7 @@ GO_WORKFLOW_HOOKS="$ROOT_DIR/plugins/go-workflow/hooks/hooks.json"
 if jq -e '
   .hooks.SessionStart[0].matcher == "startup|resume" and
   .hooks.PreToolUse[0].matcher == "Bash|Read|Edit|Write|Glob|Grep|apply_patch" and
-  .hooks.PostToolUse[0].matcher == "Bash|WebFetch|WebSearch" and
+  .hooks.PostToolUse[0].matcher == "Bash" and
   (.hooks.Stop[0] | has("matcher") | not)
 ' "$GO_WORKFLOW_HOOKS" >/dev/null 2>&1; then
   echo "OK"
@@ -741,9 +738,11 @@ printf '%s\n' '{"session_id":"session-claude","tool_name":"Bash","tool_output":{
   > "$POST_TOOL_USE_ROOT/claude-legacy-compilation.json"
 printf '%s\n' '{"session_id":"session-claude","tool_name":"Bash","tool_response":"API rate limit exceeded"}' \
   > "$POST_TOOL_USE_ROOT/claude-rate-limit.json"
+printf '%s\n' '{"session_id":"session-claude","tool_name":"Bash","tool_response":{"stdout":"429 lines ok","stderr":""}}' \
+  > "$POST_TOOL_USE_ROOT/claude-harmless-429.json"
 printf '%s\n' '{"tool_name":"Bash"}' > "$POST_TOOL_USE_ROOT/missing-output.json"
 printf '%s\n' '{not-json' > "$POST_TOOL_USE_ROOT/malformed.json"
-mkdir -p "$POST_TOOL_USE_ROOT/bin" "$POST_TOOL_USE_ROOT/claude-retry"
+mkdir -p "$POST_TOOL_USE_ROOT/bin"
 printf '%s\n' "printf \"called\\n\" > \"\${POST_TOOL_USE_SLEEP_MARKER:?}\"" \
   > "$POST_TOOL_USE_ROOT/bin/sleep"
 chmod +x "$POST_TOOL_USE_ROOT/bin/sleep"
@@ -891,49 +890,22 @@ else
   ERRORS=$((ERRORS + 1))
 fi
 
-echo -n "  Claude PostToolUse keeps transient retry output platform-specific... "
-CLAUDE_RETRY_OUTPUT=$(
-  PATH="$POST_TOOL_USE_ROOT/bin:$PATH" \
-  POST_TOOL_USE_SLEEP_MARKER="$POST_TOOL_USE_ROOT/claude-sleep-called" \
-  TMPDIR="$POST_TOOL_USE_ROOT/claude-retry" \
-  bash "$POST_TOOL_USE_HOOK" \
-    < "$POST_TOOL_USE_ROOT/claude-rate-limit.json" \
-    2> "$POST_TOOL_USE_ROOT/claude-rate-limit.stderr"
-)
-if printf '%s\n' "$CLAUDE_RETRY_OUTPUT" | jq -e '
-     .retry == true and ((.reason // "") | test("rate limit"; "i"))
-   ' >/dev/null 2>&1 &&
-   [ -e "$POST_TOOL_USE_ROOT/claude-sleep-called" ] &&
-   compgen -G "$POST_TOOL_USE_ROOT/claude-retry/gopher-ai-retry-*" >/dev/null; then
+echo -n "  Claude PostToolUse never delays or answers a tool call... "
+CLAUDE_POST_TOOL_USE_ERRORS=""
+for fixture in claude-rate-limit claude-harmless-429 claude-compilation claude-legacy-compilation; do
+  CLAUDE_OUTPUT=$(run_post_tool_use_fixture \
+    "$POST_TOOL_USE_ROOT/$fixture.json" \
+    "$POST_TOOL_USE_ROOT/$fixture.stderr")
+  if [ -n "$CLAUDE_OUTPUT" ] || [ -s "$POST_TOOL_USE_ROOT/$fixture.stderr" ]; then
+    CLAUDE_POST_TOOL_USE_ERRORS="$CLAUDE_POST_TOOL_USE_ERRORS $fixture"
+  fi
+done
+if [ -z "$CLAUDE_POST_TOOL_USE_ERRORS" ] &&
+   [ ! -e "$POST_TOOL_USE_ROOT/codex-sleep-called" ] &&
+   ! compgen -G "$POST_TOOL_USE_ROOT/gopher-ai-retry-*" >/dev/null; then
   echo "OK"
 else
-  echo "FAIL"
-  ERRORS=$((ERRORS + 1))
-fi
-
-echo -n "  Claude PostToolUse reads current structured tool_response failures... "
-CLAUDE_COMPILE_OUTPUT=$(run_post_tool_use_fixture \
-  "$POST_TOOL_USE_ROOT/claude-compilation.json" \
-  "$POST_TOOL_USE_ROOT/claude-compilation.stderr")
-CLAUDE_COMPILE_ERROR=$(< "$POST_TOOL_USE_ROOT/claude-compilation.stderr")
-if [ -z "$CLAUDE_COMPILE_OUTPUT" ] &&
-   [[ "$CLAUDE_COMPILE_ERROR" == *"Go compilation error detected"* ]]; then
-  echo "OK"
-else
-  echo "FAIL"
-  ERRORS=$((ERRORS + 1))
-fi
-
-echo -n "  Claude PostToolUse keeps legacy tool_output compatibility... "
-CLAUDE_LEGACY_COMPILE_OUTPUT=$(run_post_tool_use_fixture \
-  "$POST_TOOL_USE_ROOT/claude-legacy-compilation.json" \
-  "$POST_TOOL_USE_ROOT/claude-legacy-compilation.stderr")
-CLAUDE_LEGACY_COMPILE_ERROR=$(< "$POST_TOOL_USE_ROOT/claude-legacy-compilation.stderr")
-if [ -z "$CLAUDE_LEGACY_COMPILE_OUTPUT" ] &&
-   [[ "$CLAUDE_LEGACY_COMPILE_ERROR" == *"Go compilation error detected"* ]]; then
-  echo "OK"
-else
-  echo "FAIL"
+  echo "FAIL (${CLAUDE_POST_TOOL_USE_ERRORS:-slept or left retry state})"
   ERRORS=$((ERRORS + 1))
 fi
 

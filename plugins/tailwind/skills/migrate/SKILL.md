@@ -1,7 +1,7 @@
 ---
 name: migrate
-description: "Migrates Tailwind CSS v3 projects to v4 CSS-based configuration and verifies the result. Invoke explicitly for migration changes; use --check for a read-only preview."
-argument-hint: "[--check|--keep-config|--backup]"
+description: "Migrates Tailwind CSS v3 projects to v4 with the official upgrade tool, then fixes and verifies what the tool leaves behind. Invoke explicitly for migration changes; use --check for a read-only preview."
+argument-hint: "[path] [--check]"
 disable-model-invocation: true
 ---
 

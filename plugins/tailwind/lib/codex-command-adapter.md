@@ -36,16 +36,6 @@ every `$CLAUDE_PLUGIN_ROOT` or `${CLAUDE_PLUGIN_ROOT}` reference in the command
 body as that concrete root. Replace notation before running a command or
 reading a resource.
 
-## Persistent Loop State
-
-On Codex, skip every `Loop Initialization` section, do not run
-`setup-loop.sh`, do not create persistent loop state, and do not emit a
-`<done>...</done>` marker. Perform any required iteration within the current
-invocation and preserve the command body completion criteria.
-
-On Claude Code, follow the loop initialization and completion-marker protocol
-unchanged.
-
 ## Read-only Defaults
 
 On Codex, audit and optimize are read-only unless `--fix` is present. Do not modify project files, install dependencies, or overwrite generated CSS during

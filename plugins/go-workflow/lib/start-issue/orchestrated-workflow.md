@@ -118,7 +118,7 @@ Store the results: `RELEVANT_FILES`, `PATTERNS`, `ROOT_CAUSE` (bugs) or `INTEGRA
 
 Present the plan before implementing. Plan approval is the gate — once the user accepts the plan, you have approval for everything in it (including data migrations, schema changes, and new packages). Do not stop again to re-confirm individual items that were already in the approved plan.
 
-Using the Explore results, propose 2-3 approaches with concrete trade-offs:
+Using the Explore results, state the approach. Compare alternatives only when more than one is genuinely viable:
 
 - What it changes (files, types, APIs, schema/migrations)
 - Trade-offs (complexity vs simplicity, performance vs maintainability)

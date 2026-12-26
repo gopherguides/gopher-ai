@@ -427,7 +427,7 @@ main() {
         echo "  Gemini CLI:  Restart Gemini to load extensions"
     fi
     if $HAVE_OPENCODE; then
-        echo "  OpenCode:    Commands run as /<plugin>/<command> (for example /go-dev/lint-fix); skills load by name."
+        echo "  OpenCode:    Commands run as /<plugin>/<command> (for example /go-dev/verify); skills load by name."
     fi
     if $HAVE_AGY; then
         echo "  Antigravity: Restart agy to load plugins (verify with: agy plugin list)"

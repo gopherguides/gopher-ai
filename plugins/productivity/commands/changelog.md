@@ -157,7 +157,7 @@ When `$ARGUMENTS` contains `--json`, output **only** valid JSON matching this sc
   "changes": {
     "features": [
       "Add structured output support to commands (#32)",
-      "New /build-fix command for auto-fixing build errors"
+      "New /verify command for pre-push checks"
     ],
     "fixes": [
       "Fix environment variable expansion in plugin paths (#40)"

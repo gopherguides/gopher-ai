@@ -2,8 +2,7 @@
 # Check that shared files are in sync with all plugins
 # Used by CI to verify sync was run before commit
 #
-# Note: Only go-workflow has hooks (it owns persistent loop management).
-# Other plugins get scripts, lib, and commands for loop support.
+# Note: go-workflow owns persistent loop management and is the only loop plugin.
 
 set -euo pipefail
 
@@ -22,7 +21,7 @@ SHARED_DIR="$ROOT_DIR/shared"
 PLUGINS_DIR="$ROOT_DIR/plugins"
 
 # Plugins that use the shared loop infrastructure
-LOOP_PLUGINS=("go-workflow" "go-web" "go-dev" "tailwind" "llm-tools")
+LOOP_PLUGINS=("go-workflow")
 
 # Only go-workflow has the stop hook
 HOOK_PLUGIN="go-workflow"

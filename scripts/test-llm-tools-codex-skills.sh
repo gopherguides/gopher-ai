@@ -156,7 +156,7 @@ for doc in "$ROOT_DIR/README.md" "$PLUGIN_DIR/README.md"; do
   assert_contains "$doc" 'OLLAMA_HOST'
 done
 
-for unsupported in cancel-loop codex convert llm-compare review-loop; do
+for unsupported in codex llm-compare review-loop; do
   jq -e --arg id "llm-tools.$unsupported" '
     .capabilities[]
     | select(.id == $id)

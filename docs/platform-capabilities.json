@@ -382,36 +382,6 @@
       }
     },
     {
-      "id": "go-dev.profile",
-      "plugin": "go-dev",
-      "summary": "Profile and optimize Go performance.",
-      "sources": [
-        {
-          "kind": "command",
-          "path": "plugins/go-dev/commands/profile.md"
-        },
-        {
-          "kind": "skill",
-          "path": "plugins/go-dev/skills/profile/SKILL.md"
-        }
-      ],
-      "platforms": {
-        "claude_code": {
-          "disposition": "command",
-          "names": [
-            "go-dev:profile"
-          ],
-          "skill_names": [
-            "go-dev:profile"
-          ]
-        },
-        "codex": {
-          "disposition": "skill",
-          "name": "go-dev:profile"
-        }
-      }
-    },
-    {
       "id": "go-dev.go-profiling-optimization",
       "plugin": "go-dev",
       "summary": "Apply advanced Go profiling and performance optimization guidance.",
@@ -461,210 +431,6 @@
         "codex": {
           "disposition": "skill",
           "name": "go-dev:validate-skills"
-        }
-      }
-    },
-    {
-      "id": "go-dev.bench",
-      "plugin": "go-dev",
-      "summary": "Generate, run, and analyze Go benchmarks.",
-      "sources": [
-        {
-          "kind": "command",
-          "path": "plugins/go-dev/commands/bench.md"
-        },
-        {
-          "kind": "skill",
-          "path": "plugins/go-dev/skills/bench/SKILL.md"
-        }
-      ],
-      "platforms": {
-        "claude_code": {
-          "disposition": "command",
-          "names": [
-            "go-dev:bench"
-          ],
-          "skill_names": [
-            "go-dev:bench"
-          ]
-        },
-        "codex": {
-          "disposition": "skill",
-          "name": "go-dev:bench"
-        }
-      }
-    },
-    {
-      "id": "go-dev.build-fix",
-      "plugin": "go-dev",
-      "summary": "Diagnose and repair build failures until clean.",
-      "sources": [
-        {
-          "kind": "command",
-          "path": "plugins/go-dev/commands/build-fix.md"
-        },
-        {
-          "kind": "skill",
-          "path": "plugins/go-dev/skills/build-fix/SKILL.md"
-        }
-      ],
-      "platforms": {
-        "claude_code": {
-          "disposition": "command",
-          "names": [
-            "go-dev:build-fix"
-          ],
-          "skill_names": [
-            "go-dev:build-fix"
-          ]
-        },
-        "codex": {
-          "disposition": "skill",
-          "name": "go-dev:build-fix"
-        }
-      }
-    },
-    {
-      "id": "go-dev.cancel-loop",
-      "plugin": "go-dev",
-      "summary": "Cancel an active persistent development loop.",
-      "sources": [
-        {
-          "kind": "command",
-          "path": "plugins/go-dev/commands/cancel-loop.md"
-        }
-      ],
-      "platforms": {
-        "claude_code": {
-          "disposition": "command",
-          "names": [
-            "go-dev:cancel-loop"
-          ]
-        },
-        "codex": {
-          "disposition": "unsupported",
-          "documentation": "docs/platform-capabilities.md#current-matrix",
-          "issue": "https://github.com/gopherguides/gopher-ai/issues/333"
-        }
-      }
-    },
-    {
-      "id": "go-dev.explain",
-      "plugin": "go-dev",
-      "summary": "Explain Go code with structural diagrams.",
-      "sources": [
-        {
-          "kind": "command",
-          "path": "plugins/go-dev/commands/explain.md"
-        },
-        {
-          "kind": "skill",
-          "path": "plugins/go-dev/skills/explain/SKILL.md"
-        }
-      ],
-      "platforms": {
-        "claude_code": {
-          "disposition": "command",
-          "names": [
-            "go-dev:explain"
-          ],
-          "skill_names": [
-            "go-dev:explain"
-          ]
-        },
-        "codex": {
-          "disposition": "skill",
-          "name": "go-dev:explain"
-        }
-      }
-    },
-    {
-      "id": "go-dev.lint-fix",
-      "plugin": "go-dev",
-      "summary": "Repair Go lint findings.",
-      "sources": [
-        {
-          "kind": "command",
-          "path": "plugins/go-dev/commands/lint-fix.md"
-        },
-        {
-          "kind": "skill",
-          "path": "plugins/go-dev/skills/lint-fix/SKILL.md"
-        }
-      ],
-      "platforms": {
-        "claude_code": {
-          "disposition": "command",
-          "names": [
-            "go-dev:lint-fix"
-          ],
-          "skill_names": [
-            "go-dev:lint-fix"
-          ]
-        },
-        "codex": {
-          "disposition": "skill",
-          "name": "go-dev:lint-fix"
-        }
-      }
-    },
-    {
-      "id": "go-dev.refactor-clean",
-      "plugin": "go-dev",
-      "summary": "Remove dead Go code and reduce complexity.",
-      "sources": [
-        {
-          "kind": "command",
-          "path": "plugins/go-dev/commands/refactor-clean.md"
-        },
-        {
-          "kind": "skill",
-          "path": "plugins/go-dev/skills/refactor-clean/SKILL.md"
-        }
-      ],
-      "platforms": {
-        "claude_code": {
-          "disposition": "command",
-          "names": [
-            "go-dev:refactor-clean"
-          ],
-          "skill_names": [
-            "go-dev:refactor-clean"
-          ]
-        },
-        "codex": {
-          "disposition": "skill",
-          "name": "go-dev:refactor-clean"
-        }
-      }
-    },
-    {
-      "id": "go-dev.test-gen",
-      "plugin": "go-dev",
-      "summary": "Generate comprehensive Go tests.",
-      "sources": [
-        {
-          "kind": "command",
-          "path": "plugins/go-dev/commands/test-gen.md"
-        },
-        {
-          "kind": "skill",
-          "path": "plugins/go-dev/skills/test-gen/SKILL.md"
-        }
-      ],
-      "platforms": {
-        "claude_code": {
-          "disposition": "command",
-          "names": [
-            "go-dev:test-gen"
-          ],
-          "skill_names": [
-            "go-dev:test-gen"
-          ]
-        },
-        "codex": {
-          "disposition": "skill",
-          "name": "go-dev:test-gen"
         }
       }
     },
@@ -920,30 +686,6 @@
       }
     },
     {
-      "id": "llm-tools.cancel-loop",
-      "plugin": "llm-tools",
-      "summary": "Cancel an active persistent LLM workflow.",
-      "sources": [
-        {
-          "kind": "command",
-          "path": "plugins/llm-tools/commands/cancel-loop.md"
-        }
-      ],
-      "platforms": {
-        "claude_code": {
-          "disposition": "command",
-          "names": [
-            "llm-tools:cancel-loop"
-          ]
-        },
-        "codex": {
-          "disposition": "unsupported",
-          "documentation": "docs/platform-capabilities.md#current-matrix",
-          "issue": "https://github.com/gopherguides/gopher-ai/issues/335"
-        }
-      }
-    },
-    {
       "id": "llm-tools.codex",
       "plugin": "llm-tools",
       "summary": "Delegate a task to Codex from Claude Code.",
@@ -958,30 +700,6 @@
           "disposition": "command",
           "names": [
             "llm-tools:codex"
-          ]
-        },
-        "codex": {
-          "disposition": "unsupported",
-          "documentation": "docs/platform-capabilities.md#current-matrix",
-          "issue": "https://github.com/gopherguides/gopher-ai/issues/335"
-        }
-      }
-    },
-    {
-      "id": "llm-tools.convert",
-      "plugin": "llm-tools",
-      "summary": "Convert between formats, languages, and data structures.",
-      "sources": [
-        {
-          "kind": "command",
-          "path": "plugins/llm-tools/commands/convert.md"
-        }
-      ],
-      "platforms": {
-        "claude_code": {
-          "disposition": "command",
-          "names": [
-            "llm-tools:convert"
           ]
         },
         "codex": {
@@ -1229,30 +947,6 @@
       }
     },
     {
-      "id": "go-web.cancel-loop",
-      "plugin": "go-web",
-      "summary": "Cancel an active persistent Go web workflow.",
-      "sources": [
-        {
-          "kind": "command",
-          "path": "plugins/go-web/commands/cancel-loop.md"
-        }
-      ],
-      "platforms": {
-        "claude_code": {
-          "disposition": "command",
-          "names": [
-            "go-web:cancel-loop"
-          ]
-        },
-        "codex": {
-          "disposition": "unsupported",
-          "documentation": "docs/platform-capabilities.md#current-matrix",
-          "issue": "https://github.com/gopherguides/gopher-ai/issues/334"
-        }
-      }
-    },
-    {
       "id": "go-web.create-go-project",
       "plugin": "go-web",
       "summary": "Create a Go web project from scratch.",
@@ -1332,30 +1026,6 @@
         "codex": {
           "disposition": "skill",
           "name": "tailwind:audit"
-        }
-      }
-    },
-    {
-      "id": "tailwind.cancel-loop",
-      "plugin": "tailwind",
-      "summary": "Cancel an active persistent Tailwind workflow.",
-      "sources": [
-        {
-          "kind": "command",
-          "path": "plugins/tailwind/commands/cancel-loop.md"
-        }
-      ],
-      "platforms": {
-        "claude_code": {
-          "disposition": "command",
-          "names": [
-            "tailwind:cancel-loop"
-          ]
-        },
-        "codex": {
-          "disposition": "unsupported",
-          "documentation": "docs/platform-capabilities.md#current-matrix",
-          "issue": "https://github.com/gopherguides/gopher-ai/issues/336"
         }
       }
     },

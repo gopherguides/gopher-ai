@@ -25,7 +25,7 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "Bash|WebFetch|WebSearch",
+        "matcher": "Bash",
         "hooks": [
           {
             "type": "command",

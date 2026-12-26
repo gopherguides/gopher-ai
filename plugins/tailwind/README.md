@@ -25,9 +25,6 @@ codex plugin add tailwind@gopher-ai
 | Migrate | `/tailwind-migrate [options]` | `$tailwind:migrate [options]` | Explicit-only on Codex; `--check` previews without changes |
 | Optimize | `/tailwind-optimize [options]` | `$tailwind:optimize [options]` | Read-only by default; `--fix` applies safe optimizations |
 
-The Tailwind `cancel-loop` workflow remains intentionally unsupported on Codex
-because it controls Claude Code persistent-loop hooks.
-
 ## Skills (Auto-invoked)
 
 ### Tailwind Best Practices

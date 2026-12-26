@@ -17,24 +17,11 @@ if [ -n "$SHARED_CHANGED" ]; then
   /bin/bash "$ROOT_DIR/scripts/sync-shared.sh"
 
   # Stage the synced files
-  # Note: Only go-workflow has hooks/ — other plugins only get scripts/, lib/, and commands/
   git add \
     plugins/go-workflow/hooks \
     plugins/go-workflow/scripts \
     plugins/go-workflow/lib \
     plugins/go-workflow/commands/cancel-loop.md \
-    plugins/go-web/scripts \
-    plugins/go-web/lib \
-    plugins/go-web/commands/cancel-loop.md \
-    plugins/go-dev/scripts \
-    plugins/go-dev/lib \
-    plugins/go-dev/commands/cancel-loop.md \
-    plugins/tailwind/scripts \
-    plugins/tailwind/lib \
-    plugins/tailwind/commands/cancel-loop.md \
-    plugins/llm-tools/scripts \
-    plugins/llm-tools/lib \
-    plugins/llm-tools/commands/cancel-loop.md \
     2>/dev/null || true
 
   echo "Synced files staged for commit."

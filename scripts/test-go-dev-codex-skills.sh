@@ -8,8 +8,8 @@ PLUGIN_DIR="$ROOT_DIR/plugins/go-dev"
 CODEX_MANIFEST="$PLUGIN_DIR/.codex-plugin/plugin.json"
 ADAPTER="$PLUGIN_DIR/lib/codex-command-adapter.md"
 VALIDATOR="$PLUGIN_DIR/scripts/validate-skills.py"
-WORKFLOW_SKILLS=(bench build-fix explain lint-fix profile refactor-clean test-gen verify)
-EXPLICIT_SKILLS=(bench build-fix lint-fix profile refactor-clean test-gen verify)
+WORKFLOW_SKILLS=(verify)
+EXPLICIT_SKILLS=(verify)
 
 fail() {
   printf 'FAIL: %s\n' "$1" >&2
@@ -74,7 +74,7 @@ for skill_name in "${EXPLICIT_SKILLS[@]}"; do
   matches '^  allow_implicit_invocation: false$' < "$policy_file" || fail "$skill_name policy allows implicit invocation"
 done
 
-for skill_name in explain validate-skills; do
+for skill_name in validate-skills; do
   skill_file="$PLUGIN_DIR/skills/$skill_name/SKILL.md"
   if frontmatter "$skill_file" | matches '^disable-model-invocation:'; then
     fail "$skill_name must remain auto-discoverable"
@@ -92,11 +92,6 @@ for contract in \
   'selected the skill implicitly' \
   'activating request' \
   'neither an explicit argument' \
-  'skip every' \
-  '`setup-loop.sh`' \
-  '`.local/state/*.loop.local.json`' \
-  '`<done>...</done>`' \
-  'within the current invocation' \
   'Do not require the go-workflow plugin'; do
   assert_contains "$ADAPTER" "$contract"
 done

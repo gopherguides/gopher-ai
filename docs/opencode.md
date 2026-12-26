@@ -23,7 +23,7 @@ the background service picks up file changes, and the installer also runs
 | Installed path | How you use it |
 | --- | --- |
 | `skills/gopher-ai/<plugin>/<skill>/SKILL.md` | Skills load by ID, for example `@go` or the skill tool with `start-issue`. OpenCode uses the directory name as the ID. |
-| `commands/<plugin>/<command>.md` | Commands run as `/<plugin>/<command>`, for example `/go-dev/lint-fix` or `/go-workflow/cancel-loop`. |
+| `commands/<plugin>/<command>.md` | Commands run as `/<plugin>/<command>`, for example `/go-dev/verify` or `/go-workflow/cancel-loop`. |
 | `agents/<plugin>/<agent>.md` | Subagents named `<plugin>/<agent>`, for example `go-workflow/spec-review-prompt`. |
 | `gopher-ai/plugins/<plugin>/` | Runtime scripts, libraries, and templates that skills and commands call. Every `${CLAUDE_PLUGIN_ROOT}` reference points here. |
 | `gopher-ai/manifest.txt` | The files the installer owns. |

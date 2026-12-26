@@ -1,7 +1,7 @@
 ---
 argument-hint: "[target-directory]"
 description: "Convert an existing project to the Go + Templ + HTMX + Tailwind stack"
-allowed-tools: ["Bash(*setup-loop.sh*)", "Bash(go:*)", "Bash(git:*)", "Bash(npm:*)", "Bash(npx:*)", "Bash(make:*)", "Bash(mkdir:*)", "Bash(touch:*)", "Bash(cd:*)", "Bash(ls:*)", "Bash(cat:*)", "Bash(curl:*)", "Bash(direnv:*)", "Bash(source:*)", "Bash(templ:*)", "Bash(templui:*)", "Bash(rg:*)", "Bash(fd:*)", "Bash(kill:*)", "Bash(sleep:*)", "Read", "Write", "Edit", "Glob", "Grep", "AskUserQuestion"]
+allowed-tools: ["Bash(go:*)", "Bash(git:*)", "Bash(npm:*)", "Bash(npx:*)", "Bash(make:*)", "Bash(mkdir:*)", "Bash(touch:*)", "Bash(cd:*)", "Bash(ls:*)", "Bash(cat:*)", "Bash(curl:*)", "Bash(direnv:*)", "Bash(source:*)", "Bash(templ:*)", "Bash(templui:*)", "Bash(rg:*)", "Bash(fd:*)", "Bash(kill:*)", "Bash(sleep:*)", "Read", "Write", "Edit", "Glob", "Grep", "AskUserQuestion"]
 ---
 
 # Convert to Go Project

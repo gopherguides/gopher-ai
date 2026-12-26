@@ -369,10 +369,6 @@ else
     "shared creation workflow must define the generated project location"
   require_literal "$CREATE_WORKFLOW" 'If `./$SKILL_ARGS` already exists, stop before creating or modifying any files' \
     "shared creation workflow must reject an existing project target"
-  require_before "$CREATE_WORKFLOW" \
-    '## Security Validation' \
-    '## Persistent Loop Protocol' \
-    "shared creation workflow must validate the target before initializing loop state"
   require_literal "$CREATE_WORKFLOW" '`SKILL_ARGS` must already contain the project name' \
     "shared creation workflow must require a portable argument binding"
   reject_literal "$CREATE_WORKFLOW" '$ARGUMENTS' \
@@ -383,10 +379,6 @@ else
     'Replace `internal/database/migrations/001_initial.sql` with the actual domain table(s) and indexes' \
     '"./tmp/$SKILL_ARGS" &' \
     "shared creation workflow must replace the domain migration before starting the server"
-  require_literal "$CREATE_WORKFLOW" "On Codex, skip loop initialization" \
-    "shared creation workflow must not initialize Claude loop state on Codex"
-  require_literal "$CREATE_WORKFLOW" "On Codex, do not emit a completion marker" \
-    "shared creation workflow must not emit Claude completion markers on Codex"
 fi
 
 for nested_reference in "${CREATE_NESTED_REFERENCES[@]}"; do
@@ -443,10 +435,6 @@ else
     "shared conversion workflow must use the plugin template manifest"
   reject_literal "$CONVERSION_WORKFLOW" '${CLAUDE_PLUGIN_ROOT}' \
     "shared conversion workflow must not depend on a Claude-only plugin root"
-  require_literal "$CONVERSION_WORKFLOW" 'On Codex, skip loop initialization' \
-    "shared conversion workflow must not initialize Claude loop state on Codex"
-  require_literal "$CONVERSION_WORKFLOW" 'On Codex, do not emit a completion marker' \
-    "shared conversion workflow must not emit Claude completion markers on Codex"
   require_literal "$CONVERSION_WORKFLOW" "app/testutil.<db>.go" \
     "shared conversion workflow must select the database-specific test helper"
   reject_literal "$CONVERSION_WORKFLOW" "app/testutil.go" \

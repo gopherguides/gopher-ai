@@ -43,8 +43,8 @@ FINDING_COUNT=$(printf '%s\n' "$FILTERED_JSON" | jq '.findings | length')
 
 If `FINDING_COUNT == 0` and `OVERALL == "patch is correct"`:
 
-- If `PASS == 1`: ask user to confirm scope. If confirmed → output `<done>REVIEW_CLEAN</done>`.
-- If `PASS > 1`: clean verification pass. Output summary and `<done>REVIEW_CLEAN</done>`.
+- If `PASS == 1`: ask user to confirm scope. If confirmed → write the completion summary and stop.
+- If `PASS > 1`: clean verification pass. Write the completion summary and stop.
 
 If `FINDING_COUNT == 0` but `OVERALL == "patch is incorrect"`: display
 `overall_explanation` as a warning, but treat as clean (no actionable
@@ -83,8 +83,8 @@ jq --argjson f "$FILTERED_JSON" --arg key "findings_pass_$PASS" \
 After capturing the LLM review output as `FINDINGS`:
 
 - If output (trimmed) equals exactly `NO_ISSUES_FOUND` or has fewer than 20 characters of content:
-  - If `PASS == 1`: ask user to confirm the scope is correct (first-pass clean review may indicate wrong scope). If user confirms → output `<done>REVIEW_CLEAN</done>` and stop.
-  - If `PASS > 1`: clean review after fixes. Output summary and `<done>REVIEW_CLEAN</done>`.
+  - If `PASS == 1`: ask user to confirm the scope is correct (first-pass clean review may indicate wrong scope). If user confirms → write the completion summary and stop.
+  - If `PASS > 1`: clean review after fixes. Write the completion summary and stop.
 - Otherwise: extract structured findings from the output. Display findings to user with pass number.
 
 ## Bot Noise Filter (both paths)

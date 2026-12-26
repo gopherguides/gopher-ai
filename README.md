@@ -13,7 +13,7 @@ Gopher AI provides skills and commands for these AI coding assistants:
 | **Google Gemini CLI** | Extensions | Manual install |
 | **OpenCode** (v2) | Skills, commands, and subagents; no hooks | `install-all.sh` or `install-opencode.sh` |
 
-Shipped surface: 37 Claude Code commands across 7 plugins; 39 Codex skills across 6 plugins; 0 optional Codex MCP tools.
+Shipped surface: 25 Claude Code commands across 7 plugins; 32 Codex skills across 6 plugins; 0 optional Codex MCP tools.
 
 See the [platform capability matrix](docs/platform-capabilities.md) for exact
 qualified names and workflows that are not yet available on Codex.
@@ -128,7 +128,7 @@ These modules are designed specifically for Go development:
 
 | Module | Focus |
 |--------|-------|
-| **go-dev** | Go testing, linting, and code explanation |
+| **go-dev** | Go guidance, profiling, and pre-push verification |
 | **go-workflow** | Issue-to-PR workflow with git worktrees |
 | **go-web** | Go web app scaffolding (Go + Templ + HTMX + Tailwind) |
 | **gopher-guides** | Go best practices from Gopher Guides training materials |
@@ -195,20 +195,12 @@ slash commands; Codex uses the exact qualified skill names below.
 
 | Workflow | Claude Code | Codex |
 |----------|-------------|-------|
-| Benchmarks | `/go-dev:bench <target>` | `$go-dev:bench <target>` |
-| Build repair | `/go-dev:build-fix [log-path]` | `$go-dev:build-fix [log-path]` |
-| Code explanation | `/go-dev:explain <target> [--json]` | `$go-dev:explain <target> [--json]` |
-| Lint repair | `/go-dev:lint-fix [path] [--check]` | `$go-dev:lint-fix [path] [--check]` |
-| Profiling workflow | `/go-dev:profile <target>` | `$go-dev:profile <target>` |
-| Refactoring cleanup | `/go-dev:refactor-clean [path] [--dry-run]` | `$go-dev:refactor-clean [path] [--dry-run]` |
-| Test generation | `/go-dev:test-gen <target> [--json]` | `$go-dev:test-gen <target> [--json]` |
 | Skill validation | `/go-dev:validate-skills [file\|directory] [--json]` | `$go-dev:validate-skills [file\|directory] [--json]` |
 | Full verification | `/go-dev:verify [path]` | `$go-dev:verify [path]` |
 
 The advisory `go` and `go-profiling-optimization` skills remain available on
 both platforms. In Codex, invoke them explicitly as `$go-dev:go` and
-`$go-dev:go-profiling-optimization`. The `cancel-loop` command remains
-Claude-only because it controls Claude persistent-loop hooks.
+`$go-dev:go-profiling-optimization`.
 
 ### productivity
 
@@ -250,7 +242,6 @@ Multi-LLM integration for second opinions and task delegation. The
 | Claude-to-Codex delegation | `/llm-tools:codex <prompt>` | Intentionally unsupported; the active assistant is already Codex |
 | Multi-provider comparison | `/llm-tools:llm-compare <prompt>` | Intentionally unsupported |
 | Persistent review loop | `/llm-tools:review-loop [options]` | Intentionally unsupported |
-| Format conversion | `/llm-tools:convert <from> <to>` | Intentionally unsupported as a dedicated skill |
 
 Only Claude Code uses OpenAI's official `codex@openai-codex` plugin routing.
 Codex provider skills never recommend those Claude-only commands. Gemini is a
@@ -288,9 +279,7 @@ Tailwind CSS v4 tools for initialization, auditing, migration, and optimization.
 | Audit | `/tailwind-audit [path] [options]` | `$tailwind:audit [path] [options]` | Read-only by default; `--fix` applies safe fixes |
 | Optimize | `/tailwind-optimize [options]` | `$tailwind:optimize [options]` | Read-only by default; `--fix` applies safe optimizations |
 
-The Tailwind `cancel-loop` workflow is intentionally unsupported on Codex
-because it controls Claude Code persistent-loop hooks. The
-`$tailwind:tailwind-best-practices` skill remains available for Tailwind v4
+The `$tailwind:tailwind-best-practices` skill remains available for Tailwind v4
 syntax and styling guidance.
 
 ## Skills Reference
@@ -436,7 +425,7 @@ Works with Claude Code, Codex, Cursor, and any LLM-powered coding assistant.
 **All platforms:**
 - Git with worktree support
 - GitHub CLI (`gh`) for workflow commands
-- `golangci-lint` for lint-fix command
+- `golangci-lint` for the `verify` command
 
 **Platform-specific:**
 - Claude Code: Claude Code CLI

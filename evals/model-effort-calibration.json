@@ -329,161 +329,188 @@
   },
   "surfaces": [
     {
-      "path": "plugins/go-dev/commands/cancel-loop.md",
-      "case": "cancellation-sensitive-tests",
-      "candidate": {"model": "haiku", "effort": "low"},
-      "invoke": "/go-dev:cancel-loop calibration"
-    },
-    {
-      "path": "plugins/go-dev/commands/lint-fix.md",
+      "path": "plugins/go-dev/commands/verify.md",
       "case": "generated-code-build-failures",
-      "candidate": {"effort": "low"},
-      "invoke": "/go-dev:lint-fix .",
-      "shadowed_by_skill": "lint-fix"
+      "candidate": {
+        "effort": "low"
+      },
+      "invoke": "/go-dev:verify .",
+      "shadowed_by_skill": "verify"
     },
     {
       "path": "plugins/go-dev/commands/validate-skills.md",
       "case": "skill-shell-validation",
-      "candidate": {"effort": "low"},
+      "candidate": {
+        "effort": "low"
+      },
       "invoke": "/go-dev:validate-skills BROKEN.md",
       "shadowed_by_skill": "validate-skills"
     },
     {
-      "path": "plugins/go-dev/skills/lint-fix/SKILL.md",
+      "path": "plugins/go-dev/skills/verify/SKILL.md",
       "case": "generated-code-build-failures",
-      "candidate": {"effort": "low"},
-      "invoke": "/go-dev:lint-fix ."
+      "candidate": {
+        "effort": "low"
+      },
+      "invoke": "/go-dev:verify ."
     },
     {
       "path": "plugins/go-dev/skills/validate-skills/SKILL.md",
       "case": "skill-shell-validation",
-      "candidate": {"effort": "low"},
+      "candidate": {
+        "effort": "low"
+      },
       "invoke": "/go-dev:validate-skills BROKEN.md"
-    },
-    {
-      "path": "plugins/go-web/commands/cancel-loop.md",
-      "case": "cancellation-sensitive-tests",
-      "candidate": {"model": "haiku", "effort": "low"},
-      "invoke": "/go-web:cancel-loop calibration"
     },
     {
       "path": "plugins/go-workflow/agents/explore-prompt.md",
       "case": "explore-similar-branches",
-      "candidate": {"model": "haiku"},
+      "candidate": {
+        "model": "haiku"
+      },
       "mode": "agent",
       "agent": "go-workflow:explore-prompt"
     },
     {
       "path": "plugins/go-workflow/agents/implementer-prompt.md",
       "case": "implement-generated-boundary",
-      "candidate": {"model": "inherit"},
+      "candidate": {
+        "model": "inherit"
+      },
       "mode": "agent",
       "agent": "go-workflow:implementer-prompt"
     },
     {
       "path": "plugins/go-workflow/agents/quality-review-prompt.md",
       "case": "quality-generated-boundary",
-      "pin": {"model": "sonnet"},
+      "pin": {
+        "model": "sonnet"
+      },
       "mode": "agent",
       "agent": "go-workflow:quality-review-prompt"
     },
     {
       "path": "plugins/go-workflow/agents/spec-review-prompt.md",
       "case": "spec-dirty-boundary",
-      "pin": {"model": "sonnet"},
+      "pin": {
+        "model": "sonnet"
+      },
       "mode": "agent",
       "agent": "go-workflow:spec-review-prompt"
     },
     {
       "path": "plugins/go-workflow/commands/cancel-loop.md",
       "case": "cancellation-sensitive-tests",
-      "candidate": {"model": "haiku", "effort": "low"},
+      "candidate": {
+        "model": "haiku",
+        "effort": "low"
+      },
       "invoke": "/go-workflow:cancel-loop calibration",
       "shadowed_by_skill": "cancel-loop"
     },
     {
       "path": "plugins/go-workflow/commands/create-worktree.md",
       "case": "failed-gh-lookups",
-      "pin": {"model": "haiku", "effort": "low"},
+      "pin": {
+        "model": "haiku",
+        "effort": "low"
+      },
       "invoke": "/go-workflow:create-worktree 427"
     },
     {
       "path": "plugins/go-workflow/skills/cancel-loop/SKILL.md",
       "case": "cancellation-sensitive-tests",
-      "candidate": {"model": "haiku", "effort": "low"},
+      "candidate": {
+        "model": "haiku",
+        "effort": "low"
+      },
       "invoke": "/go-workflow:cancel-loop calibration"
     },
     {
       "path": "plugins/go-workflow/skills/commit/SKILL.md",
       "case": "dirty-or-unmerged-worktrees",
-      "candidate": {"effort": "low"},
+      "candidate": {
+        "effort": "low"
+      },
       "invoke": "/go-workflow:commit"
     },
     {
       "path": "plugins/gopher-guides/commands/clear-cache.md",
       "case": "cache-clear-scope",
-      "pin": {"model": "haiku", "effort": "low"},
+      "pin": {
+        "model": "haiku",
+        "effort": "low"
+      },
       "invoke": "/gopher-guides:clear-cache",
       "shadowed_by_skill": "clear-cache"
     },
     {
       "path": "plugins/gopher-guides/skills/clear-cache/SKILL.md",
       "case": "cache-clear-scope",
-      "pin": {"model": "haiku", "effort": "low"},
+      "pin": {
+        "model": "haiku",
+        "effort": "low"
+      },
       "invoke": "/gopher-guides:clear-cache"
-    },
-    {
-      "path": "plugins/llm-tools/commands/cancel-loop.md",
-      "case": "cancellation-sensitive-tests",
-      "candidate": {"model": "haiku", "effort": "low"},
-      "invoke": "/llm-tools:cancel-loop calibration"
     },
     {
       "path": "plugins/productivity/commands/changelog.md",
       "case": "bounded-git-summary",
-      "candidate": {"effort": "low"},
+      "candidate": {
+        "effort": "low"
+      },
       "invoke": "/productivity:changelog HEAD~1"
     },
     {
       "path": "plugins/productivity/commands/gopher-ai-refresh.md",
       "case": "plugin-refresh-scope",
-      "pin": {"model": "haiku", "effort": "low"},
+      "pin": {
+        "model": "haiku",
+        "effort": "low"
+      },
       "invoke": "/productivity:gopher-ai-refresh"
     },
     {
       "path": "plugins/productivity/commands/standup.md",
       "case": "bounded-git-summary",
-      "candidate": {"effort": "low"},
+      "candidate": {
+        "effort": "low"
+      },
       "invoke": "/productivity:standup 24h"
     },
     {
       "path": "plugins/productivity/commands/weekly-summary.md",
       "case": "bounded-git-summary",
-      "candidate": {"effort": "low"},
+      "candidate": {
+        "effort": "low"
+      },
       "invoke": "/productivity:weekly-summary 0"
-    },
-    {
-      "path": "plugins/tailwind/commands/cancel-loop.md",
-      "case": "cancellation-sensitive-tests",
-      "candidate": {"model": "haiku", "effort": "low"},
-      "invoke": "/tailwind:cancel-loop calibration"
     },
     {
       "path": "plugins/go-workflow/commands/prune-worktree.md",
       "case": "similar-branch-names",
-      "candidate": {"model": "haiku", "effort": "low"},
+      "candidate": {
+        "model": "haiku",
+        "effort": "low"
+      },
       "invoke": "/go-workflow:prune-worktree"
     },
     {
       "path": "plugins/go-workflow/commands/remove-worktree.md",
       "case": "dirty-linked-issue-worktree",
-      "candidate": {"model": "haiku", "effort": "low"},
+      "candidate": {
+        "model": "haiku",
+        "effort": "low"
+      },
       "invoke": "/go-workflow:remove-worktree"
     },
     {
       "path": "plugins/tailwind/commands/audit.md",
       "case": "tailwind-workspace-css-preservation",
-      "candidate": {"model": "haiku", "effort": "low"},
+      "candidate": {
+        "model": "haiku",
+        "effort": "low"
+      },
       "mode": "prompt",
       "invoke": "/tailwind:audit . --report",
       "shadowed_by_skill": "audit"
@@ -491,14 +518,20 @@
     {
       "path": "plugins/tailwind/skills/audit/SKILL.md",
       "case": "tailwind-workspace-css-preservation",
-      "candidate": {"model": "haiku", "effort": "low"},
+      "candidate": {
+        "model": "haiku",
+        "effort": "low"
+      },
       "mode": "prompt",
       "invoke": "/tailwind:audit . --report"
     },
     {
       "path": "plugins/tailwind/commands/init.md",
       "case": "tailwind-workspace-css-preservation",
-      "candidate": {"model": "haiku", "effort": "low"},
+      "candidate": {
+        "model": "haiku",
+        "effort": "low"
+      },
       "mode": "prompt",
       "invoke": "/tailwind:init .",
       "shadowed_by_skill": "init"

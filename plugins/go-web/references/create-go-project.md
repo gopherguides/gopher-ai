@@ -255,20 +255,6 @@ Before creating any files, validate the project name:
 
 Only proceed if validation passes.
 
-## Persistent Loop Protocol
-
-On Claude Code, initialize the persistent loop to ensure project creation completes fully.
-On Codex, skip loop initialization and complete the workflow in the current invocation.
-
-```bash
-if [ ! -x "<PLUGIN_ROOT>/scripts/setup-loop.sh" ]; then
-  echo "ERROR: Plugin cache stale. Run /gopher-ai-refresh (or refresh-plugins.sh) and restart the active agent."
-  exit 1
-else
-  "<PLUGIN_ROOT>/scripts/setup-loop.sh" "create-go-project-$SKILL_ARGS" "COMPLETE"
-fi
-```
-
 ## Template Library
 
 All static file templates for this command live in the plugin template library at
@@ -651,9 +637,7 @@ Display deployment instructions based on the platform the user selected earlier.
 
 ## Completion Criteria
 
-On Claude Code, do not output `<done>COMPLETE</done>` until all of these conditions are true.
-On Codex, do not emit a completion marker; return the final summary only after all criteria are
-true.
+The work is complete when all of these are true:
 
 1. All project files are created (go.mod, main.go, handlers, templates, etc.)
 2. Git repository is initialized with initial commit
@@ -662,14 +646,4 @@ true.
 5. `go build ./cmd/server` succeeds without errors
 6. Server starts successfully (health endpoint responds)
 
-**On Claude Code, when all criteria are met, output exactly:**
-
-```
-<done>COMPLETE</done>
-```
-
-This signals the loop to exit. If you output this prematurely, the project will not be properly created.
-
----
-
-**Safety note:** If you've iterated 15+ times without success, document what's blocking progress and ask the user for guidance.
+If you cannot meet a criterion, report what blocks it instead of claiming completion.

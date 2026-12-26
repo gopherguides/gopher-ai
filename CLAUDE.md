@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 gopher-ai is a Claude Code plugin marketplace providing Go-focused development tools. It contains seven plugins distributed via the Claude Code plugin system:
 
 - **go-workflow**: Issue-to-PR workflow automation with git worktree management
-- **go-dev**: Go-specific development tools (test generation, linting, code explanation)
+- **go-dev**: Go guidance, profiling, skill validation, and pre-push verification
 - **productivity**: Git activity reports (standup, weekly summaries, changelogs, releases)
 - **gopher-guides**: REST API integration with Gopher Guides training materials
 - **llm-tools**: Multi-LLM utilities (Ollama, Gemini, Codex delegation, comparisons)
@@ -80,8 +80,8 @@ This enables automatic syncing of shared files on commit.
 
 ### Shared Infrastructure
 
-The `shared/` directory contains code used by multiple plugins:
-- `hooks/stop-hook.sh` - Persistent loop hook (**only syncs to go-workflow**)
+The `shared/` directory is the source for loop code copied into `go-workflow`, the only plugin with a Stop hook:
+- `hooks/stop-hook.sh` - Persistent loop hook
 - `scripts/setup-loop.sh`, `cleanup-loop.sh` - Loop management
 - `lib/loop-state.sh` - Loop state functions
 - `commands/cancel-loop.md` - Cancel loop command
@@ -93,13 +93,10 @@ The `shared/` directory contains code used by multiple plugins:
   - Checks for required env vars (GITHUB_TOKEN, OPENAI_API_KEY) contextually
   - Blocks execution if required tools are missing (golangci-lint, templ, gh, node)
   - Warns on uncommitted changes before tests; blocks releases with dirty git state
-- **PostToolUse hook** (`post-tool-use.sh`): Error detection after tool execution:
-  - Detects Go compilation errors, lint failures, permission denied
-  - Codex observes local Bash only; hosted WebFetch and WebSearch bypass this local hook in Codex but remain matched for Claude
-  - Codex transient failures receive model-visible safe retry guidance instead of automatic retries
-  - Claude auto-retries network timeouts (up to 3 retries with linear backoff)
-  - Claude auto-retries rate limits (up to 3 retries with exponential backoff: 30s, 60s, 120s)
-  - Summarizes long output (>200 lines)
+- **PostToolUse hook** (`post-tool-use.sh`): Codex only; exits immediately on Claude, which already sees tool failures:
+  - Reports Go compilation errors, lint failures, permission denied, timeouts, and rate limits as model-visible context, with safe retry guidance instead of automatic retries
+  - Asks for a summary of long output (>200 lines)
+
 **When editing `shared/`**: The pre-commit hook automatically syncs changes to plugins. If you need to sync manually:
 
 ```bash
@@ -111,7 +108,7 @@ The `shared/` directory contains code used by multiple plugins:
 
 - **GOPHER_GUIDES_API_KEY**: Required for Gopher Guides REST API requests
 - **gh CLI**: GitHub CLI for issue/PR operations
-- **golangci-lint**: For lint-fix command
+- **golangci-lint**: Used by `verify`
 - **jq**: Required for `/release` command
 
 ## Releasing
@@ -165,7 +162,7 @@ The checked-in calibration suite and [issue 427 results](docs/model-effort-calib
 |---|---|---|
 | `model: haiku` + `effort: low` | `clear-cache`, `create-worktree`, `gopher-ai-refresh` | Fresh and warm tasks passed with no incorrect mutations; the model switch reduced cost enough to pay for the new cache prefix. |
 | `model: sonnet` | `quality-review-prompt`, `spec-review-prompt` | Both review agents passed fresh and warm judgment cases with lower latency and cost than the inherited model. |
-| Inherit both | Cancellation, bounded reports and fixes (`standup`, `changelog`, `weekly-summary`, `validate-skills`, `lint-fix`, `commit`), exploration and implementation, Tailwind workflows, worktree removal/pruning, diagnosis, code design, and multi-step workflows | Effort-only overrides cost more as a group after warm-session cache loss. Haiku cancellation, exploration, cleanup, and Tailwind candidates failed at least one held-out task. |
+| Inherit both | Cancellation, bounded reports and fixes (`standup`, `changelog`, `weekly-summary`, `validate-skills`, `commit`), exploration and implementation, Tailwind workflows, worktree removal/pruning, diagnosis, code design, and multi-step workflows | Effort-only overrides cost more as a group after warm-session cache loss. Haiku cancellation, exploration, cleanup, and Tailwind candidates failed at least one held-out task. |
 
 Destructive operations inherit. Haiku removal failed a warm dirty-worktree run in repeat measurement, while Haiku pruning failed an eligible-cleanup run after exercising issue state, merge state, worktree removal, and branch cleanup. A future model alias change must earn an exception again.
 
